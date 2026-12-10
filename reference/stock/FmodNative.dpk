@@ -1,0 +1,7 @@
+package FmodNative;
+
+// Keep the path DCC32 emits in the FMOD assertion diagnostics.
+contains
+  fmoddyn in 'D:\project\cossacks.src\classes\oswbase\fmod\fmoddyn.pas';
+
+end.

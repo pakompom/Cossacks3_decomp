@@ -1,0 +1,10 @@
+--- Graphics.pas
++++ Graphics.pas
+@@ -5910,5 +5910,5 @@
+ 
+-        // biSizeImage can be zero. If zero, compute the size.
+-        if biSizeImage = 0 then            // top-down DIBs have negative height
++        // Recompute the image size for uncompressed bitmap data.
++        if bmiHeader.biCompression = BI_RGB then
+           biSizeImage := BytesPerScanLine(biWidth, biBitCount, 32) * Abs(biHeight);
+ 

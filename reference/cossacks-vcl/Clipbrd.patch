@@ -1,0 +1,9 @@
+--- Clipbrd.pas
++++ Clipbrd.pas
+@@ -524,4 +524,4 @@
+   { The following strings should not be localized }
+-  CF_PICTURE := RegisterClipboardFormat('Delphi Picture');
+-  CF_COMPONENT := RegisterClipboardFormat('Delphi Component');
++  CF_PICTURE := RegisterClipboardFormat('Unicorn Picture');
++  CF_COMPONENT := RegisterClipboardFormat('Unicorn Component');
+   FClipboard := nil;

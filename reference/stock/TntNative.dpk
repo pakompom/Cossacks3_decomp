@@ -1,0 +1,29 @@
+package TntNative;
+
+{$ASSERTIONS OFF}
+
+// Link the TntUnicode 2.3.0 runtime for comparison with native methods.
+contains
+  OSWContextTLS,
+  ActiveIMM_TLB,
+  TntActnList,
+  TntButtons,
+  TntClasses,
+  TntClipBrd,
+  TntComCtrls,
+  TntControls,
+  TntDialogs,
+  TntExtCtrls,
+  TntFormatStrUtils,
+  TntForms,
+  TntGraphics,
+  TntMenus,
+  TntStdActns,
+  TntStdCtrls,
+  TntSysUtils,
+  TntSystem,
+  TntWideStrUtils,
+  TntWideStrings,
+  TntWindows;
+
+end.

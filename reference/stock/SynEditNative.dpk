@@ -1,0 +1,24 @@
+package SynEditNative;
+
+{$ASSERTIONS OFF}
+
+// Link the SynEdit runtime units with a detailed MAP for static comparison.
+contains
+  SynEditTextBuffer,
+  SynEditMiscProcs,
+  SynHighlighterMulti,
+  SynEditStrConst,
+  SynRegExpr,
+  SynEditHighlighter,
+  SynEditMiscClasses,
+  SynEditKeyConst,
+  SynEditTypes,
+  SynHighlighterPas,
+  SynEdit,
+  SynEditWordWrap,
+  SynEditKbdHandler,
+  SynEditKeyCmds,
+  SynTextDrawer,
+  SynEditSearch;
+
+end.

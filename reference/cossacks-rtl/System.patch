@@ -1,0 +1,15 @@
+--- System.pas
++++ System.pas
+@@ -8230,5 +8230,5 @@
+   KEY_QUERY_VALUE    = $00000001;
+   REG_DWORD          = 4;
+-  FPUMASKKEY  = 'SOFTWARE\Borland\Delphi\RTL';
++  FPUMASKKEY  = 'SOFTWARE\Unicorn\Unicor\RTL';
+   FPUMASKNAME = 'FPUMaskValue';
+ var
+@@ -16463,3 +16463,3 @@
+-  OldLocaleOverrideKey = 'Software\Borland\Delphi\Locales'; // do not localize
+-  NewLocaleOverrideKey = 'Software\Borland\Locales'; // do not localize
++  OldLocaleOverrideKey = 'Software\Unicorn\Unicor\Locales'; // do not localize
++  NewLocaleOverrideKey = 'Software\Unicorn\Locales'; // do not localize
+ {$ENDIF}

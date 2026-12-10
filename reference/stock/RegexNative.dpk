@@ -1,0 +1,5 @@
+package RegexNative;
+
+{$ASSERTIONS OFF}
+contains OSWRegExpr;
+end.

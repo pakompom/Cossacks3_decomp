@@ -1,0 +1,34 @@
+package RuntimeLibraries;
+
+// Compile the upstream runtime and audio bindings with a detailed MAP.
+contains
+  AnsiStringReplaceJOHIA32Unit12,
+  AnsiStringReplaceJOHPASUnit12,
+  FastCode,
+  FastCodeStrLenUnit,
+  FastMove,
+  FastcodeAnsiStringReplaceUnit,
+  FastcodeCPUID,
+  FastcodeCompareMemUnit,
+  FastcodeCompareStrUnit,
+  FastcodeCompareTextUnit,
+  FastcodeFillCharUnit,
+  FastcodeLowerCaseUnit,
+  FastcodePatch,
+  FastcodePosExUnit,
+  FastcodePosUnit,
+  FastcodeStrCompUnit,
+  FastcodeStrCopyUnit,
+  FastcodeStrICompUnit,
+  FastcodeStrToInt32Unit,
+  FastcodeUpperCaseUnit,
+  FastMM4,
+  FastMM4Messages,
+  fmoddyn,
+  fmodpresets,
+  fmodtypes,
+  Types3DS,
+  openal,
+  oggvorbis;
+
+end.

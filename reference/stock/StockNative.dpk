@@ -1,0 +1,8 @@
+package StockNative;
+
+// Link the stock DCUs with a detailed MAP for static comparison.
+contains
+{$I StockUnits.inc}
+;
+
+end.

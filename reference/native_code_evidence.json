@@ -1,0 +1,115 @@
+{
+  "input_sha256": "60cec73b8cb61cbf4f4d75a5f4467f9c3c31f2622c56a0a1e7b504ecf888d178",
+  "not_code": [
+    {
+      "low": "0x0040AD3C",
+      "high": "0x0040AD44",
+      "bytes": "68d68f00c2ff0000",
+      "reason": "SysConst.SAssertionFailed resourcestring descriptor, with module pointer and resource ID 0xFFC2."
+    },
+    {
+      "low": "0x0040AD44",
+      "high": "0x0040AD4C",
+      "bytes": "68d68f00c3ff0000",
+      "reason": "SysConst.SIntfCastError resourcestring descriptor, with module pointer and resource ID 0xFFC3."
+    },
+    {
+      "low": "0x0040AD7C",
+      "high": "0x0040AD84",
+      "bytes": "68d68f00caff0000",
+      "reason": "SysConst.SShortMonthNameJan resourcestring descriptor, with module pointer and resource ID 0xFFCA."
+    },
+    {
+      "low": "0x0040AD84",
+      "high": "0x0040AD8C",
+      "bytes": "68d68f00cbff0000",
+      "reason": "SysConst.SShortMonthNameFeb resourcestring descriptor, with module pointer and resource ID 0xFFCB."
+    },
+    {
+      "low": "0x004BF9FC",
+      "high": "0x004BFA04",
+      "bytes": "68d68f00cafe0000",
+      "reason": "OSWContext resourcestring descriptor. The neutral resource 0xFECA is Cannot alter an active context."
+    },
+    {
+      "low": "0x004BFA04",
+      "high": "0x004BFA0C",
+      "bytes": "68d68f00cbfe0000",
+      "reason": "OSWContext resourcestring descriptor for neutral resource 0xFECB, Invalid context registration."
+    },
+    {
+      "low": "0x00543DC5",
+      "high": "0x00543DD1",
+      "bytes": "250000ff250000ff01000000",
+      "reason": "Delphi XTile.TXTileBlock.Cols property metadata encodes a field getter and setter at offset $25 and a stored flag of 1."
+    },
+    {
+      "low": "0x005778FC",
+      "high": "0x00577904",
+      "bytes": "53697a6500000000",
+      "reason": "Embedded Size literal before TXBridgePatternFreq VMT method; data reference from 0x5778DE."
+    },
+    {
+      "low": "0x00577934",
+      "high": "0x0057793C",
+      "bytes": "53697a6500000000",
+      "reason": "Embedded Size literal before TXBridgePatternFreqs destructor; data reference from 0x57791A."
+    },
+    {
+      "low": "0x005FB1F0",
+      "high": "0x005FB1FC",
+      "bytes": "ffffffff020000004f6b0000",
+      "reason": "Immutable Delphi AnsiString Ok, loaded by ScriptEditorFormClear at 0x5FB1CF."
+    },
+    {
+      "low": "0x007052EC",
+      "high": "0x007052F0",
+      "after_routine": "0x00705024",
+      "bytes": "00000000",
+      "reason": "UploadWorkshopItem stores the address of its empty PChar literal after the last tag. The terminator and alignment fill the gap to SubscribeWorkshopItem."
+    },
+    {
+      "low": "0x00705B64",
+      "high": "0x00705B68",
+      "bytes": "0D0A0000",
+      "reason": "Two-byte CRLF AnsiString literal and padding referenced by ConsoleReadln at 0x705B41. The ConsoleClear callback registered at 0x7068C8 begins immediately afterward."
+    },
+    {
+      "low": "0x00836DE9",
+      "high": "0x00836DF5",
+      "bytes": "250000ff250000ff01000000",
+      "reason": "Delphi XProperty.TXMainProperty.StaticObject property metadata encodes a field getter and setter at offset $25 and a stored flag of 1."
+    },
+    {
+      "low": "0x0087406D",
+      "high": "0x00874071",
+      "bytes": "c20000ff",
+      "reason": "Delphi published-property field getter for OSWObjects.TOSWSprite.LerpRotation."
+    },
+    {
+      "low": "0x00874F00",
+      "high": "0x00874F04",
+      "bytes": "c30000ff",
+      "reason": "Delphi published-property field getter for OSWObjects.TOSWSphere.BottomCap."
+    },
+    {
+      "low": "0x00874FE4",
+      "high": "0x00874FE8",
+      "bytes": "c20000ff",
+      "reason": "Delphi published-property field getter for OSWObjects.TOSWSphere.TopCap."
+    },
+    {
+      "low": "0x0088686C",
+      "high": "0x00886874",
+      "bytes": "4669726520465800",
+      "reason": "Embedded Fire FX literal before TOSWBFireFX VMT method; data reference from 0x886855."
+    },
+    {
+      "low": "0x0089C814",
+      "high": "0x0089C820",
+      "bytes": "ffffffff020000003a5c0000",
+      "reason": "Immutable drive separator passed to System.@LStrPos by TOSWPak.NormalizeFileName at 0x89C7A6."
+    }
+  ],
+  "ranges": []
+}

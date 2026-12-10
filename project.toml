@@ -1,0 +1,45 @@
+[project]
+binary = "game/cossacks.exe"
+source = "source"
+exclude_source_directories = ["linux"]
+program = "engine.dpr"
+cache = ".local"
+database = ".local/cossacks.i64"
+toolchain = "pasmatch"
+
+[target]
+build = "cossacks3-gog-2.2.3.92.6008"
+sha256 = "60cec73b8cb61cbf4f4d75a5f4467f9c3c31f2622c56a0a1e7b504ecf888d178"
+size = 5621248
+
+[analysis]
+match_linked_image = true
+match_import_thunks = true
+match_stock_library = true
+match_unit_entries = true
+
+[compiler]
+# Delphi 7 Update 1 with the game's System, Graphics, Controls and Clipbrd units.
+library = ".local/toolchains/cossacks/lib"
+executable = ".local/toolchains/cossacks/bin/DCC32.EXE"
+wine = "wine"
+vendor_sources = ["vendor/glscene-3ds", "vendor/tntunicode", "vendor/glscene-audio", "vendor/tregexpr"]
+vendor_source_aliases = { "fmoddyn.pas" = "D:/project/cossacks.src/classes/oswbase/fmod/fmoddyn.pas" }
+raw_vendor_sources = ["vendor/fastmm4", "vendor/fastcode", "vendor/clootie-directx9", "vendor/synedit"]
+no_config = false
+source_encoding = "windows-1251"
+locale = "ru_RU.UTF-8"
+implementation_types = ["OSWFileObj", "OSWSerializer", "XDScriptEditor"]
+source_method_order = true
+# Per-routine directives may refine these initial observed defaults.
+flags = ["-B", "-$O+", "-$R-", "-$Q-", "-$B-", "-$C-"]
+
+[fpc]
+aliases = ["reference/fpc/private-data.tsv"]
+native = "game/linux/cossacks"
+objects = ".local/fpc/units"
+linked = ".local/fpc/engine"
+linked_symbols = ".local/fpc/engine.unstripped"
+unit_ownership = "reference/unit_ownership.json"
+platform_unit_dirs = ["source/linux"]
+game_unit_dirs = ["source/game"]

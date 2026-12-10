@@ -1,0 +1,7 @@
+--- Controls.pas
++++ Controls.pas
+@@ -10914,3 +10914,3 @@
+ begin
+-  WindowAtomString := Format('Delphi%.8X',[GetCurrentProcessID]);
++  WindowAtomString := Format('Unicor%.8X',[GetCurrentProcessID]);
+   WindowAtom := GlobalAddAtom(PChar(WindowAtomString));

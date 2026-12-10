@@ -1,0 +1,75 @@
+system fpintres objpas cthreads interfaces debug forms oswgpuexport oswapplicationfileio
+sysutils xproject winmain baseunix unix unixtype initc dl unixutil ctypes cwstring
+interfacebase dynlibs unixcp types classes math lclstrconsts lcltype lclproc lmessages
+fpimage graphtype graphmath intfgraphics themes lazutf8 typinfo rtlconsts linux errors
+sysconst lazlogger fpcadds avglvltree lazfileutils wsreferences lazmethodlist lazutf8classes
+lazloggerbase lazclasses gettext lazutilsstrconsts fpreadbmp fpwritebmp bmpcomn lclversion
+fpreadpng fpwritepng fpreadtiff fpwritetiff fptiffcmn icnstypes fpimgcmn pngcomn zstream
+zbase gzio crc zdeflate zinflate trees adler infblock infutil infcodes inftrees inffast
+graphics lclintf contnrs fileutil fpcanvas fpreadpnm fpwritepnm fpreadjpeg fpwritejpeg
+fpreadgif lresources lclrescache masks clipping jpeglib jdapimin jdatasrc jdapistd jmorecfg
+jdeferr jinclude jerror jmemmgr jdmarker jdinput jcomapi jutils jmemnobs jdmaster jdcolor
+jdsample jdpostct jddctmgr jdphuff jdhuff jdcoefct jdmainct jquant1 jquant2 jdmerge jdct
+jidctfst jidctint jidctflt jidctred jcapistd jcapimin jdatadst jcparam jcinit jcmarker
+jcphuff jchuff jcmaster jccolor jcsample jcprepct jcdctmgr jccoefct jcmainct jfdctint
+jfdctfst jfdctflt dynqueue lazconfigstorage syncobjs utf8process maps lazutf8sysutils
+tmschema process pipes termio gtk2disableliboverlay gtk2int xlib x gdk2x gdk2pixbuf gtk2
+gdk2 glib2 pango dialogs controls dynhasharray menus wslclclasses buttons stdctrls checklst
+comctrls spin extctrls gtk2winapiwindow gtk2globals gtk2proc gtk2def gtk2fontcache gtk2extra
+gtk2msgqueue xrender cairo atk buttonpanel lclclasses clipbrd customtimer actnlist custapp
+helpintfs imglist wsimglist wsproc wsfactory propertystorage rttiutils strutils wsmenus
+wscontrols wsforms imagelistcache extendedstrings textstrings wsstdctrls wsbuttons
+popupnotifier fgl wsextctrls wsdialogs wschecklst toolwin wscomctrls wstoolwin wsspin
+gtk2ext extdlgs lclmessageglue gtk2debug calendar calcform wscalendar wsextdlgs messages
+lclmemmanager gtk2wsprivate uriparser gtk2wscontrols lazlinkedlist gtk2wsfactory
+gtk2wsstdctrls gtk2wschecklst gtk2themes grids pairsplitter dynamicarray maskedit
+laz2_xmlcfg lcsvutils lazfilecache laz2_dom laz2_xmlread laz2_xmlwrite lazutilities
+lazdbglog avl_tree laz2_xmlutils wsgrids wspairsplitter gtk2wsbuttons gtk2wscalendar
+gtk2wscomctrls gtk2wsdialogs gtk2wsextctrls gtk2wsextdlgs gtk2wsforms gtk2wsgrids
+gtk2wsimglist gtk2wsmenus gtk2wsspin gtk2wspairsplitter gtk2cellrenderer
+gtk2listviewtreemodel variants varutils xdmscript frmaixeditor frmdmscriptevaluate
+xstatemachine oswcrossplatform xprofiler dbgctrl dsbase dsmanager dsunit dstypeclass
+dsprogram dstypearray oswpersistentclasses oswscene oswvectorlists oswgui oswserializer
+oswtexture xgameobject xplayer xgroup xdatetimemanager xtrigger xairegion xcameratrack
+xenvironment xdecal xtracknode xquerymachine xlodactor xstatemachinelibrary dscommon
+x64_types oswfilestream oswpak oswmod oswzipfile zlib oswgeometry oswvectortypes
+oswconversions oswutils oswregexpr oswopengltokens oswmisc oswgraphics oswcontext oswstate
+dds xutil oswspline oswopengl oswxopengl oswcollection oswgeometrybb oswsilhouette xmisc
+oswstrings oswgraphicsformats oswtextureimageeditors xanimation xtypes xmath
+oswvectorfileobjects oswparticlefx oswobjects xcollisionmask xtrackpointpreset oswmesh
+oswoctree oswmeshutils oswbasemeshsilhouette xselectionbrush oswcadencer oswperlinnoise
+xparticlefx oswperlinpfx oswfirefx xtracerfx oswthorfx oswfountainfx oswtrail oswatmosphere
+oswspritefx oswanimatedsprite xmateriallibraryinterface dateutils oswsound xlodproxyactor
+oswimposter xproperty xworld xobjectcollection xcmd xbaseactor xspacepartition xterrain
+xlodactorlibrary xrace xsound xsoundlibrary xtile xrenderpool xshaderlod xlightshader
+xcollisioninertia xtrackpoint oswsoundfileobjects dstypestring dspastokenizer dsdebugger
+x64_argument x64_registers x64_memory x64_immediate dscompiler x64_linker x64_command
+x64_instrstream x64_library x64_modrm x64_prefixes x64_tokenizer x64_instruction x64_sib
+oswbitmapfont oswspacetext xwidestrutils oswwindowsfont oswinstancepool xlan xlanmanager
+xhash xviewer xresource xpicked xmanager xmap xcamera xrenderer xgui xcursor
+xcastlecollection xwallconstructor xuserprofile xrecordmanager xmapgenerator xglobalmap
+xseason xdecalset xpath xpathtypes xstretchbrush xtopology xheightfield xterraindata xbrush
+xcliff xwater oswgraph xcover xseasontype xshadowmap xmateriallibrarycontainer bmp tga
+xwatershader oswarbprogram xviewfrustum oswtexturecombiners xconst xphdr xwaterfield
+oswfile3ds oswfilemd2 oswfileosm file3ds types3ds const3ds utils3ds filemd2 typesmd2 fileosm
+typesosm oswfilelwo oswfileoss oswfileobj xmeshobjectslibrary filelwo oswsmfmod oswsmopenal
+fmodtypes fmoddyn fmodpresets openal oggvorbis xhorizonrender xterrainborders
+xterraindatalite xpatternfreqs xpattern oswfullscreenviewer oswviewer oswlclviewer
+oswwidgetcontext oswglxcontext oswscreen xf86vmode xbutton xminimap xfont xwidefont
+xprogressbarcollection xcollisiontags xlocaletable xwidetable xtileseason xlightpatterns
+xworldviewer xarrowbrush xperformanceview xprogressbar xairegionviewer xarmiesviewer
+xgroupdataviewer xpatternmask xgraphdebugger xhighlight xfowrender xcolortable xskydome xair
+xclouds oswlensflare xlightsourcemanager xsedimentinterface xstars oswproctextures xscenario
+xdscriptmisc xgameobjectsgrid xvectorlistmisc xmovement xdscriptdebug xmmprimitives
+oswkeyboard xlancommands xguilayer lcommon netdb sockets xguiscroll xeditcontrol
+oswhudobjects lnet xlanpublicserver xrecordpackage levents xgroupgui xguicombobox
+xguibackground xguipagecontrol xdscriptlan xphdrgaussshader xphdrfiltershader
+xphdrtonemapshader xeditorbrushes xbits xmapcover xtilesmooth xcastlegenerator xschemeobject
+xglobalcover xcastlescheme xtown xhardwareutils xdscripteditor xdscriptcamera
+xdscriptenviroment xdscriptgameobject xdscriptgroup xdscriptgui xdscriptmap xdscriptplayer
+xdscriptproject xdscriptsound xdscriptstatemachine xdscripttrigger xdscriptuser
+xdscriptbehaviour xdscriptquerymachine xdscriptparser xdscriptsteamapp mouseandkeyinput
+oswbehaviours mouseinputintf keyinputintf xmouseinput xkeyinput xbehaviours oswmovement
+xobjecteffect steamwraptypes xsteamapp steamwrap frmscriptfieldslist frmaixvarseditor
+frmmemoeditor frmaixargseditor frmstatemachines frmtools frmdwsdebugger xhardwareinfo
+frmhelloscreen frmconfig xconfig frmprogress lconvencoding dos strings si_c21
