@@ -543,7 +543,9 @@ begin
   begin
     Stream.Read(Data[0], Length(Data));
     Page := @Data[0];
-    Offset := 28;
+    Offset := SizeOf(TOggPageHeader) + 1; { Assumes one lacing byte. }
+    { All three zero increments and the 'videe' spelling occur in the
+      Windows reader. Each iteration checks the same packet. }
     for I := Page.SegmentCount - 1 downto 0 do
     begin
       Packet := @Data[Offset];

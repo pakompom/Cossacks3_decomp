@@ -183,7 +183,7 @@ begin
   if Abs(Vertex[0]) > 1E-6 then Angle := (Sign(Vertex[0]) + 1) * (Pi / 2) + ArcTan(Vertex[2] / Vertex[0])
   else Angle := Sign(Vertex[2]) * (-Pi / 2);
   Angle := Pi / 2 + Angle;
-  glBegin(3);
+  glBegin(GL_LINE_STRIP);
   WestX := -RadiusX;
   NorthX := 0;
   EastX := RadiusX;
@@ -241,7 +241,7 @@ var
   GroundHeight: Single;
   Matrix: TMatrix;
 begin
-  glMatrixMode($1700);
+  glMatrixMode(GL_MODELVIEW);
   glPushMatrix;
   Matrix := Obj.MatrixAsAddress^;
   InvertMatrix(Matrix);
@@ -249,7 +249,7 @@ begin
   RadiusX := RadiusX * Obj.FScale.X;
   RadiusZ := RadiusZ * Obj.FScale.Z;
   Height := Height * Obj.FScale.Y;
-  glBegin(6);
+  glBegin(GL_TRIANGLE_FAN);
   if FollowTerrain then
   begin
     GroundHeight := gProject.GetTerrain.RayCastIntersect2(OffsetX + Obj.FPosition.X, -(OffsetZ + Obj.FPosition.Z));
@@ -356,19 +356,19 @@ begin
   Texture2D := stTexture2D in RCI.States.EnabledStates;
   Lighting := stLighting in RCI.States.EnabledStates;
   OldSize := RCI.States.FPointSize;
-  glGetFloatv($0B00, @OldColor);
+  glGetFloatv(GL_CURRENT_COLOR, @OldColor);
   RCI.States.Enable(stColorMaterial);
   RCI.States.Disable(stTexture2D);
   RCI.States.Disable(stLighting);
   RCI.States.SetPointSize(4);
-  glMatrixMode($1700);
+  glMatrixMode(GL_MODELVIEW);
   glPushMatrix;
   with TXGameObject(Obj) do
   begin
     Matrix := MatrixAsAddress^;
     InvertMatrix(Matrix);
     glMultMatrixf(@Matrix);
-    glBegin(0);
+    glBegin(GL_POINTS);
     glColor3f(1, 0, 0);
     if (Integer(FMoveData.FCurrentIndex) >= 0) and (Integer(FMoveData.FCurrentIndex) < FMoveData.GetPointCount) then
     begin
@@ -391,7 +391,7 @@ begin
     end;
     glEnd;
     glColor3f(1, 1, 1);
-    glBegin(3);
+    glBegin(GL_LINE_STRIP);
     for I := 0 to FMoveData.GetPointCount - 1 do
     begin
       glVertex3f(FMoveData.GetPointsInfo(I).Position[0],
@@ -403,7 +403,7 @@ begin
     if (Integer(FMoveData.FCurrentIndex) >= 0) and (Integer(FMoveData.FCurrentIndex) < FMoveData.GetPointCount) then
     begin
       glColor3f(1, 0, 0);
-      glBegin(3);
+      glBegin(GL_LINE_STRIP);
       glVertex3f(FMoveData.FTargetPosition[0],
         gProject.GetTerrain.RayCastIntersect(FMoveData.FTargetPosition[0],
           -FMoveData.FTargetPosition[2]) + 0.102,
@@ -411,7 +411,7 @@ begin
       glVertex3f(FPosition.X, FPosition.Y + 0.1, FPosition.Z);
       glEnd;
     end;
-    glBegin(0);
+    glBegin(GL_POINTS);
     glColor3f(0, 1, 0);
     for I := 0 to FMoveData.GetPointCount - 1 do
     begin
@@ -429,7 +429,7 @@ begin
     if Assigned(Group) and (GameObject = Group.Flagman) then
     begin
       RCI.States.SetPointSize(10);
-      glBegin(0);
+      glBegin(GL_POINTS);
       glColor3f(0, 0, 1);
       for I := 0 to GameObject.FMoveData.GetPointCount - 1 do
       begin
@@ -456,7 +456,7 @@ end;
 { @routine $742E9C TXEditorBrush_BuildList }
 procedure TXEditorBrush.BuildList(var RCI: TRenderContextInfo);
 var
-  {$IFDEF EDITOR}
+  { The Linux game reserves 208 bytes for the editor's floats, vectors, bounds and color. }
   X, Y: Single;
   I: Integer;
   Width, Size: Single;
@@ -468,12 +468,9 @@ var
   Bounds: TBoundingBox;
   Color: TVector;
   Target: TXBrushSceneObject;
-  {$ELSE}
-  UnusedBrushLocals: array[0..207] of Byte;
-  {$ENDIF}
 begin
   {$IFDEF EDITOR}
-  if RCI.SkipWater then Exit;
+  if RCI.IgnoreMaterials then Exit;
   if not TXProject(FProject).IsEditMode and
      (not FShowTrackPoints or (GetTargetsCount = 0)) then Exit;
   if (GetTargetsCount = 0) and not FShowTerrainBrush then Exit;
@@ -489,13 +486,13 @@ begin
     Source := BlendSourceAlpha;
     Destination := BlendDestinationAlpha;
     Blend := stBlend in RCI.States.EnabledStates;
-    glGetFloatv($0B00, @Color);
+    glGetFloatv(GL_CURRENT_COLOR, @Color);
     ColorMaterial := stColorMaterial in EnabledStates;
     Texture2D := stTexture2D in RCI.States.EnabledStates;
     Size := FPointSize;
     Disable(stLighting);
   end;
-  glMatrixMode($1700);
+  glMatrixMode(GL_MODELVIEW);
   glPushMatrix;
   RCI.States.SetDepthWriteMask(True);
   RCI.States.SetDepthFunc(cfLess);
@@ -592,7 +589,7 @@ var
     J, Count: Integer;
     LX, LY, LZ, Distance, Factor: Single;
   begin
-    glBegin(3);
+    glBegin(GL_LINE_STRIP);
     Distance := Interval;
     Count := MaxInteger(OSWGeometry.Round(Abs(X1 - X2)), OSWGeometry.Round(Abs(Y1 - Y2)));
     for J := 0 to Count do
@@ -620,7 +617,7 @@ begin
   if Ellipse then
   begin
     AngleStep := Pi / 32;
-    glBegin(3);
+    glBegin(GL_LINE_STRIP);
     for I := -32 to 32 do
     begin
       PX := MaxFloat(RadiusX, MinBrushRadius) * Sin(I * AngleStep);
@@ -633,7 +630,7 @@ begin
   end;
   if Rectangle then
   begin
-    glBegin(3);
+    glBegin(GL_LINE_STRIP);
     for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusX, MinBrushRadius) * 2) do
     begin
       PX := -MaxFloat(RadiusX, MinBrushRadius) + I;
@@ -643,7 +640,7 @@ begin
       glVertex3f(X + PX, Y + PY, Z + Height);
     end;
     glEnd;
-    glBegin(3);
+    glBegin(GL_LINE_STRIP);
     for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusX, MinBrushRadius) * 2) do
     begin
       PX := -MaxFloat(RadiusX, MinBrushRadius) + I;
@@ -653,7 +650,7 @@ begin
       glVertex3f(X + PX, Y + PY, Z + Height);
     end;
     glEnd;
-    glBegin(3);
+    glBegin(GL_LINE_STRIP);
     for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusY, MinBrushRadius) * 2) do
     begin
       PX := MaxFloat(RadiusX, MinBrushRadius);
@@ -663,7 +660,7 @@ begin
       glVertex3f(X + PX, Y + PY, Z + Height);
     end;
     glEnd;
-    glBegin(3);
+    glBegin(GL_LINE_STRIP);
     for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusY, MinBrushRadius) * 2) do
     begin
       PX := -MaxFloat(RadiusX, MinBrushRadius);
@@ -738,7 +735,7 @@ begin
   end
   else RCI.States.SetLineWidth(1);
   glColor3fv(@Color);
-  glBegin(6);
+  glBegin(GL_TRIANGLE_FAN);
   glColor3fv(@clrBlack);
   glVertex3fv(@Tip);
   Tangent := GetRotationRay(Axis);
@@ -752,7 +749,7 @@ begin
     glVertex3fv(@Point);
   end;
   glEnd;
-  glBegin(6);
+  glBegin(GL_TRIANGLE_FAN);
   Point := VectorSubtract(Tip, VectorScale(Axis, ArrowLength - ArrowBottom));
   glColor3fv(@clrBlack);
   glVertex3fv(@Point);
@@ -766,7 +763,7 @@ begin
     glVertex3fv(@Point);
   end;
   glEnd;
-  glBegin(1);
+  glBegin(GL_LINES);
   Shade := VectorScale(Color, 0.5);
   glColor3fv(@Shade);
   for I := 16 downto 0 do
@@ -794,7 +791,7 @@ begin
      (Axis2ID in SelectedTransform.Axes) and (SelectedTransform.Target = Target) then
   begin
     glColor4fv(@SideColor);
-    glBegin(6);
+    glBegin(GL_TRIANGLE_FAN);
     glVertex3fv(@Origin);
     glVertex3fv(@P1);
     glVertex3fv(@Corner);
@@ -809,7 +806,7 @@ begin
     Color1 := VectorScale(Color1, 0.5);
   end
   else RCI.States.SetLineWidth(1);
-  glBegin(1);
+  glBegin(GL_LINES);
   glColor3fv(@Color1);
   glVertex3fv(@Origin);
   glVertex3fv(@AxisEnd);
@@ -823,7 +820,7 @@ begin
     Color2 := VectorScale(Color2, 0.5);
   end
   else RCI.States.SetLineWidth(1);
-  glBegin(1);
+  glBegin(GL_LINES);
   glColor3fv(@Color2);
   glVertex3fv(@Corner);
   glVertex3fv(@P2);
@@ -1216,7 +1213,7 @@ begin
   RCI.States.SetBlendFunc(bfSrcAlpha, bfOneMinusSrcAlpha);
   glColor4fv(@BoundingBoxColor);
   RCI.States.SetLineWidth(1);
-  glBegin(1);
+  glBegin(GL_LINES);
   glVertex3fv(@Bounds[0]); glVertex3fv(@Bounds[1]);
   glVertex3fv(@Bounds[1]); glVertex3fv(@Bounds[2]);
   glVertex3fv(@Bounds[2]); glVertex3fv(@Bounds[3]);
@@ -1252,7 +1249,7 @@ begin
   SetBB(Bounds, VectorScale(XYZHmgVector, ScaleBoxSize / 2));
   for I := 0 to 7 do AddVector(Bounds[I], Center);
   glColor4fv(@Color);
-  glBegin(7);
+  glBegin(GL_QUADS);
   glVertex3fv(@Bounds[0]); glVertex3fv(@Bounds[1]);
   glVertex3fv(@Bounds[2]); glVertex3fv(@Bounds[3]);
   glVertex3fv(@Bounds[4]); glVertex3fv(@Bounds[5]);
@@ -1268,7 +1265,7 @@ begin
   glEnd;
   Center := VectorScale(Color, 0.7);
   glColor4fv(@Center);
-  glBegin(1);
+  glBegin(GL_LINES);
   glVertex3fv(@Bounds[0]); glVertex3fv(@Bounds[1]);
   glVertex3fv(@Bounds[1]); glVertex3fv(@Bounds[2]);
   glVertex3fv(@Bounds[2]); glVertex3fv(@Bounds[3]);
@@ -1299,7 +1296,7 @@ begin
   end
   else RCI.States.SetLineWidth(1);
   glColor4fv(@Color);
-  glBegin(3);
+  glBegin(GL_LINE_STRIP);
   for I := 32 downto 0 do
   begin
     Point := VectorRotate(Tangent, Axis, c2PI / 32 * I);

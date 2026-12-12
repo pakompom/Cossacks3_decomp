@@ -88,7 +88,7 @@ var
   Position, Axis, Left, Right, C0, C1, C2, C3: TAffineVector;
 begin
   if (FActiveCount = 0) or (FMaterialLibrary = nil) then Exit;
-  if RCI.SkipWater or (RCI.DrawState = dsPrinting) or not FVisible then
+  if RCI.IgnoreMaterials or (RCI.DrawState = dsPrinting) or not FVisible then
   begin
     ClearMaterialInd;
     FActiveCount := 0;

@@ -717,7 +717,7 @@ var
   UnusedHeight: Single;
   Column, Row: Integer;
 begin
-  if RCI.SkipWater or (FMaterialLibrary = nil) or not FGroupsComplete then Exit;
+  if RCI.IgnoreMaterials or (FMaterialLibrary = nil) or not FGroupsComplete then Exit;
   if Assigned(FOnGroundHeight) then GetHeight := FOnGroundHeight
   else GetHeight := Self.DefaultGetLineNode;
   if FFadingOut then FArrow.FOpacity := FFadeOutRemaining / FFadeTime * Alpha
@@ -874,7 +874,7 @@ var
   TrackCols, Columns, Rows, I, TrackIndex: Integer;
   Cell: TXCastleWallCell;
 begin
-  if RCI.SkipWater or (FMaterialLibrary = nil) or not FGroupsComplete then Exit;
+  if RCI.IgnoreMaterials or (FMaterialLibrary = nil) or not FGroupsComplete then Exit;
   if Assigned(FOnGroundHeight) then GetHeight := FOnGroundHeight
   else GetHeight := DefaultGetLineNode;
   if not FTargetMode then

@@ -192,7 +192,7 @@ begin
           if FSeasonSet.FTerrainSetLibrary.CliffLibrary <> nil then
             FSeasonSet.FTerrainSetLibrary.CliffLibrary.Unload;
         end;
-  FSeasonSet := TXSeasonSet(Value);
+  FSeasonSet := Value;
   with FSeasonSet.GetDefaultSeason do
     if DefaultIndex >= 0 then
       ArrangeLibMatsByPriority(GetDefaultTileBlock.FMaterialLibrary, FSeasonSet.GetDefaultSeason,

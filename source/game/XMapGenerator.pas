@@ -2723,6 +2723,7 @@ begin
                         else Cover.Pattern.Stand(Player,
                           X - BorderSize - 1 - MapWidth div 2 + OffsetX,
                           Y - BorderSize - 1 - MapHeight div 2 + OffsetZ, Angle, False);
+                        { With these casts Delphi evaluates the pattern width separately for each bound. }
                         LowestHeight := GetMinHeightInArea(
                           Integer(X) - Cover.Pattern.FWidth div 2, Integer(X) + Cover.Pattern.FWidth div 2,
                           Integer(Y) - Cover.Pattern.FHeight div 2, Integer(Y) + Cover.Pattern.FHeight div 2);

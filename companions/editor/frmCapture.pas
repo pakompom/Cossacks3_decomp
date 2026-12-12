@@ -517,8 +517,8 @@ begin
       Rows.WriteAsVector('row1', Matrix[1], 4);
       Rows.WriteAsVector('row2', Matrix[2], 4);
       Rows.WriteAsVector('row3', Matrix[3], 4);
-      glGetFloatv($0BA7, @Projection);
-      glGetFloatv($0BA6, @ModelView);
+      glGetFloatv(GL_PROJECTION_MATRIX, @Projection);
+      glGetFloatv(GL_MODELVIEW_MATRIX, @ModelView);
       Rows := Node.AddChild('ModelViewMatrix');
       Rows.WriteAsVector('row0', ModelView[0], 4);
       Rows.WriteAsVector('row1', ModelView[1], 4);

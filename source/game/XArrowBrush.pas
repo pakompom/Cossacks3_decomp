@@ -140,7 +140,7 @@ var
   Color: TVector;
   I, J: Integer;
 begin
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     if Assigned(FOnGetHeight) then GetHeight := FOnGetHeight
     else GetHeight := DefaultGetLineNode;

@@ -458,7 +458,7 @@ begin
       end;
     end
     else
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
     if Group.FFormationChanged then
       ActionRecordGroupFormation(Group);
     Tag := rmaGroupPosition;
@@ -546,7 +546,7 @@ begin
         end;
       end
       else
-        {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+        {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
       Tag := rmaGroupAddTrack;
       FWriter.WriteBuffer(Tag, SizeOf(Tag));
       ActionWriteGroup(FWriter, Group);
@@ -581,7 +581,7 @@ begin
         end;
       end
       else
-        {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+        {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
       Tag := rmaGroupClearTrack;
       FWriter.WriteBuffer(Tag, SizeOf(Tag));
       ActionWriteGroup(FWriter, Group);
@@ -616,7 +616,7 @@ begin
         end;
       end
       else
-        {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+        {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
       Tag := rmaGroupDeleteTrack;
       FWriter.WriteBuffer(Tag, SizeOf(Tag));
       ActionWriteGroup(FWriter, Group);
@@ -652,7 +652,7 @@ begin
     end;
   end
   else
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   if Group.FFormationChanged then
     ActionRecordGroupFormation(Group);
   Tag := rmaGroupApply;
@@ -706,7 +706,7 @@ begin
     end;
   end
   else
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   if Group.FFormationChanged then
     ActionRecordGroupFormation(Group);
   Tag := rmaGroupApplyEx;
@@ -767,7 +767,7 @@ begin
     end;
   end
   else
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGroupGrid;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGroup(FWriter, Group);
@@ -814,7 +814,7 @@ begin
     end;
   end
   else
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGroupStretchBrush;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGroup(FWriter, Group);
@@ -878,7 +878,7 @@ begin
     end;
   end
   else
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGroupFormation;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGroup(FWriter, Group);
@@ -919,7 +919,7 @@ begin
     end;
   end
   else
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGameObjectPoint;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGameObject(FWriter, GameObject);
@@ -1004,7 +1004,7 @@ begin
   Result := False;
   if Assigned(FCustomWriter) then
   begin
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, 'TXRecordManager.BeginCustomPackage in progress'){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(False, 'TXRecordManager.BeginCustomPackage in progress'){$ENDIF};
     Exit;
   end;
   if (Machine = nil) or (Machine.FTagObjectByStateMachine = 0) then Exit;
@@ -1078,7 +1078,7 @@ begin
   Result := False;
   if Assigned(FCustomWriter) then
   begin
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, 'TXRecordManager.BeginSynch in progress'){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(False, 'TXRecordManager.BeginSynch in progress'){$ENDIF};
     Exit;
   end;
   if Assigned(Machine) and (Machine.FTagObjectByStateMachine <> 0) then
@@ -1242,7 +1242,7 @@ begin
       6: FCustomWriter.WriteFloat(gFloatRegister6);
       7: FCustomWriter.WriteFloat(gFloatRegister7);
     else
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(False, ''){$ENDIF};
     end;
   end;
 end;
@@ -1268,7 +1268,7 @@ begin
       6: FCustomWriter.WriteInteger(gIntRegister6);
       7: FCustomWriter.WriteInteger(gIntRegister7);
     else
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(False, ''){$ENDIF};
     end;
   end;
 end;
@@ -1294,7 +1294,7 @@ begin
       6: FCustomWriter.WriteString(gStringRegister6);
       7: FCustomWriter.WriteString(gStringRegister7);
     else
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(False, ''){$ENDIF};
     end;
   end;
 end;

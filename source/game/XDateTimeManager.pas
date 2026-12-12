@@ -532,10 +532,8 @@ end;
 { @end $873690 }
 
 {$IFNDEF LINUX}
-{$IFNDEF MODMAN}
-{$IFNDEF CONFIG}
+{$IFNDEF UTILITY}
 exports StarForceEncodeDateTime index 1 name 'SFEncodeDT';
-{$ENDIF}
 {$ENDIF}
 {$ENDIF}
 

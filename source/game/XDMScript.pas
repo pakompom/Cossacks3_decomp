@@ -1575,7 +1575,7 @@ begin
         if ArrayType <> nil then
           FGlobalTypes.Add(ArrayType)
         else
-          {$IFNDEF FILE_LOG_ONLY}eLog('GetOrCreateTypeBase() - failed to create array: ' + ArrayName){$ENDIF};
+          {$IFNDEF UTILITY}eLog('GetOrCreateTypeBase() - failed to create array: ' + ArrayName){$ENDIF};
       end;
     end
     else
@@ -1585,7 +1585,7 @@ begin
       begin
         ArrayType := Scope.CreateArrayType(ArrayName, [], GetParseLowOfArray(LowerBound, UpperBound),
           GetParseHighOfArray(LowerBound, UpperBound), ValueType);
-        {$IFNDEF FILE_LOG_ONLY}
+        {$IFNDEF UTILITY}
         if ArrayType = nil then
           eLog('GetOrCreateTypeBase() - failed to create array: ' + ArrayName);
         {$ENDIF}
@@ -1653,12 +1653,12 @@ begin
           if Constant <> nil then
             FGlobalConstants.Add(Constant)
           else
-            {$IFNDEF FILE_LOG_ONLY}eLog('LoadGlobal() - failed to create constant: ' + Entry.Name + '=' + Entry.Value){$ENDIF};
+            {$IFNDEF UTILITY}eLog('LoadGlobal() - failed to create constant: ' + Entry.Name + '=' + Entry.Value){$ENDIF};
         end
         else if not Clean then
           ChangeConstant(Entry.Name + '=' + Entry.Value, Constant)
         else
-          {$IFNDEF FILE_LOG_ONLY}eLog('LoadGlobal() - already existed constant: ' + Entry.Name + '=' + Entry.Value){$ENDIF};
+          {$IFNDEF UTILITY}eLog('LoadGlobal() - already existed constant: ' + Entry.Name + '=' + Entry.Value){$ENDIF};
       end;
     if LoadClasses or LoadVariables then
       if Parser.GetCount > 1 then
@@ -1686,7 +1686,7 @@ begin
                     begin
                       Variable := ClassType.CreateVariable(Entry.GetChildByIndex(MemberIndex).Name,
                         [dsoOptimization, dsoVisPublic], ValueType, 0, Point(0, 0));
-                      {$IFNDEF FILE_LOG_ONLY}
+                      {$IFNDEF UTILITY}
                       if Variable = nil then
                         eLog('LoadGlobal() - failed to create member of class: ' +
                           Entry.Name + '::' + Entry.GetChildByIndex(MemberIndex).Name + '=' +
@@ -1694,19 +1694,19 @@ begin
                       {$ENDIF}
                     end
                     else if Clean then
-                      {$IFNDEF FILE_LOG_ONLY}eLog('LoadGlobal() - already existed member of class: ' +
+                      {$IFNDEF UTILITY}eLog('LoadGlobal() - already existed member of class: ' +
                         Entry.Name + '::' + Entry.GetChildByIndex(MemberIndex).Name + '=' +
                         Entry.GetChildByIndex(MemberIndex).Value){$ENDIF}
                     else if (Variable.ValueType <> ValueType) and not (dsoSizeClose in ClassType.Flags) then
                     begin
-                      {$IFNDEF FILE_LOG_ONLY}eLog('LoadGlobal() - recreate existed member of class: ' +
+                      {$IFNDEF UTILITY}eLog('LoadGlobal() - recreate existed member of class: ' +
                         Entry.Name + '::' + Entry.GetChildByIndex(MemberIndex).Name + '=' +
                         Entry.GetChildByIndex(MemberIndex).Value){$ENDIF};
                       ClassType.RemoveVariable(Variable);
                       FreeAndNil(Variable);
                       Variable := ClassType.CreateVariable(Entry.GetChildByIndex(MemberIndex).Name,
                         [dsoOptimization, dsoVisPublic], ValueType, 0, Point(0, 0));
-                      {$IFNDEF FILE_LOG_ONLY}
+                      {$IFNDEF UTILITY}
                       if Variable = nil then
                         eLog('LoadGlobal() - failed to create member of class: ' +
                           Entry.Name + '::' + Entry.GetChildByIndex(MemberIndex).Name + '=' +
@@ -1715,7 +1715,7 @@ begin
                     end;
                   end
                   else
-                    {$IFNDEF FILE_LOG_ONLY}eLog('LoadGlobal() - failed to create member of class: ' +
+                    {$IFNDEF UTILITY}eLog('LoadGlobal() - failed to create member of class: ' +
                       Entry.Name + '::' + Entry.GetChildByIndex(MemberIndex).Name + '=' +
                       Entry.GetChildByIndex(MemberIndex).Value){$ENDIF};
                 end;
@@ -1725,7 +1725,7 @@ begin
                   FGlobalTypes.Add(ClassType);
               end
               else
-                {$IFNDEF FILE_LOG_ONLY}eLog('LoadGlobal() - failed to create class: ' + Entry.Name){$ENDIF};
+                {$IFNDEF UTILITY}eLog('LoadGlobal() - failed to create class: ' + Entry.Name){$ENDIF};
             end;
           end
           else if LoadVariables then
@@ -1733,7 +1733,7 @@ begin
             Variable := GetVarByName(Entry.Name);
             if Variable <> nil then
             begin
-              {$IFNDEF FILE_LOG_ONLY}
+              {$IFNDEF UTILITY}
               if Clean then
                 eLog('LoadGlobal() - already existed variable: ' + Entry.Name + '=' + Entry.Value);
               {$ENDIF}
@@ -1749,7 +1749,7 @@ begin
                 if Variable = nil then
                 begin
                   FreeMem(Storage);
-                  {$IFNDEF FILE_LOG_ONLY}eLog('LoadGlobal() - failed to create variable: ' + Entry.Name + '=' + Entry.Value){$ENDIF};
+                  {$IFNDEF UTILITY}eLog('LoadGlobal() - failed to create variable: ' + Entry.Name + '=' + Entry.Value){$ENDIF};
                 end
                 else
                   FGlobalVariables.Add(Variable);
@@ -2092,17 +2092,10 @@ procedure TXDMScript.CompileFramework(Rebuild, Execute, Debug, RangeChecking: Bo
 var
   Index: Integer;
   DepthOfViewFunction, SteamProgressFunction: AnsiString;
-  {$IFDEF FILE_LOG_ONLY}
   VariableSymbol: TDSVariable;
   FunctionSymbol: TDSFunction;
   TypeSymbol: TDSTypeBase;
   ConstantSymbol: TDSConstant;
-  {$ELSE}
-  ConstantSymbol: TDSConstant;
-  TypeSymbol: TDSTypeBase;
-  VariableSymbol: TDSVariable;
-  FunctionSymbol: TDSFunction;
-  {$ENDIF}
 begin
   if FProject <> nil then
   begin
@@ -2133,7 +2126,7 @@ begin
   end;
   if FFramework <> nil then
   begin
-    {$IFNDEF FILE_LOG_ONLY}
+    {$IFNDEF UTILITY}
     if HasErrors then
       for Index := 0 to Messages.Count - 1 do
         eLog('CompileFramework() - compile global script error: ' + Messages[Index]);
@@ -2449,7 +2442,7 @@ begin
     Name := FProtectedObjects[I];
     if (GetObjectByName(Name) = nil) and (FFramework.GetObjectByName(Name) = nil) then
     begin
-      {$IFNDEF FILE_LOG_ONLY}eLog('CleanFrameworkInvalidObjects() - unknown protected object: ' + Name){$ENDIF};
+      {$IFNDEF UTILITY}eLog('CleanFrameworkInvalidObjects() - unknown protected object: ' + Name){$ENDIF};
       FProtectedObjects.Delete(I);
     end;
   end;
@@ -2458,7 +2451,7 @@ begin
     Name := FPrivateObjects[I];
     if (GetObjectByName(Name) = nil) and (FFramework.GetObjectByName(Name) = nil) then
     begin
-      {$IFNDEF FILE_LOG_ONLY}eLog('CleanFrameworkInvalidObjects() - unknown private object: ' + Name){$ENDIF};
+      {$IFNDEF UTILITY}eLog('CleanFrameworkInvalidObjects() - unknown private object: ' + Name){$ENDIF};
       FPrivateObjects.Delete(I);
     end;
   end;
@@ -2467,7 +2460,7 @@ begin
     Name := FSerializedObjects[I];
     if (GetObjectByName(Name) = nil) and (FFramework.GetObjectByName(Name) = nil) then
     begin
-      {$IFNDEF FILE_LOG_ONLY}eLog('CleanFrameworkInvalidObjects() - unknown serialized object: ' + Name){$ENDIF};
+      {$IFNDEF UTILITY}eLog('CleanFrameworkInvalidObjects() - unknown serialized object: ' + Name){$ENDIF};
       FSerializedObjects.Delete(I);
     end;
   end;
@@ -2477,12 +2470,12 @@ begin
       Info := FSerialProcList.GetSerialProc(I);
       if (GetTypeByName(Info.TypeName) = nil) and (FFramework.GetTypeByName(Info.TypeName) = nil) then
       begin
-        {$IFNDEF FILE_LOG_ONLY}eLog('CleanFrameworkInvalidObjects() - unknown serialized type: ' + Info.TypeName){$ENDIF};
+        {$IFNDEF UTILITY}eLog('CleanFrameworkInvalidObjects() - unknown serialized type: ' + Info.TypeName){$ENDIF};
         FSerialProcList.DeleteAndFree(I);
       end
       else
       begin
-        {$IFNDEF FILE_LOG_ONLY}
+        {$IFNDEF UTILITY}
         if (Info.SerializeName <> '') and (GetFuncByName(Info.SerializeName) = nil) and
            (FFramework.GetFuncByName(Info.SerializeName) = nil) then
           eLog('CleanFrameworkInvalidObjects() - unknown serialize function: ' + Info.SerializeName);
@@ -2966,7 +2959,7 @@ end;
 function TXDMScript.CreateFunction(const Declaration: AnsiString; Callback: Pointer): TDSFunction;
 begin
   Result := inherited CreateFunction(Declaration, Callback);
-  {$IFNDEF FILE_LOG_ONLY}
+  {$IFNDEF UTILITY}
   if Result = nil then
     eLog('TXDMScript.CreateFunction(%s)', [Declaration]);
   {$ENDIF}
@@ -3138,7 +3131,7 @@ begin
     begin
       ArrayType := TDSTypeClass(FTypeBaseByTypeName).CreateArrayType(ArrayName, [],
         GetParseLowOfArray(LowerBound, UpperBound), GetParseHighOfArray(LowerBound, UpperBound), ValueType);
-      {$IFNDEF FILE_LOG_ONLY}
+      {$IFNDEF UTILITY}
       if ArrayType = nil then
         eLog('GetOrAddNewSerialTypesBase() - failed to create array: ' + ArrayName);
       {$ENDIF}
@@ -3544,21 +3537,21 @@ begin
         Member := ClassType.CreateVariable(Node.GetChildByIndex(Index).Name, [dsoOptimization, dsoVisPublic], ValueType, 0, Point(0, 0));
         if Member = nil then
         begin
-          {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerialTypeClassFromStruct() - failed to create member of class: ' +
+          {$IFNDEF UTILITY}eLog('LoadSerialTypeClassFromStruct() - failed to create member of class: ' +
             Node.Name + '::' + Node.GetChildByIndex(Index).Name + '=' + Node.GetChildByIndex(Index).Value){$ENDIF};
           Defined := False;
         end;
       end
       else
       begin
-        {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerialTypeClassFromStruct() - already existed member of class: ' +
+        {$IFNDEF UTILITY}eLog('LoadSerialTypeClassFromStruct() - already existed member of class: ' +
           Node.Name + '::' + Node.GetChildByIndex(Index).Name + '=' + Node.GetChildByIndex(Index).Value){$ENDIF};
         Defined := False;
       end;
     end
     else
     begin
-      {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerialTypeClassFromStruct() - failed to create member of class: ' +
+      {$IFNDEF UTILITY}eLog('LoadSerialTypeClassFromStruct() - failed to create member of class: ' +
         Node.Name + '::' + Node.GetChildByIndex(Index).Name + '=' + Node.GetChildByIndex(Index).Value){$ENDIF};
       Defined := False;
     end;
@@ -3585,7 +3578,7 @@ end;
 function TXDMScript.LoadSerialTypeArrayFromStruct(Node: TOSWParserStruct): TDSTypeArray;
 begin
   Result := TDSTypeArray(GetOrAddNewSerialTypesArray(Node.Value));
-  {$IFNDEF FILE_LOG_ONLY}
+  {$IFNDEF UTILITY}
   if Result = nil then
     eLog('LoadSerialTypeArrayFromStruct() - failed to create array: ' + Node.Name + '=' + Node.Value);
   {$ENDIF}
@@ -3623,16 +3616,16 @@ begin
       if ClassType <> nil then
         LoadSerialTypeClassFromStruct(ClassType, Node)
       else
-        {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerialFromParser() - failed to create class: ' + Node.Name){$ENDIF};
+        {$IFNDEF UTILITY}eLog('LoadSerialFromParser() - failed to create class: ' + Node.Name){$ENDIF};
     end
     else if IsParseArray(Node.Value) then
     begin
       ArrayType := LoadSerialTypeArrayFromStruct(Node);
       if ArrayType = nil then
-        {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerialFromParser() - failed to create array: ' + Node.Name){$ENDIF};
+        {$IFNDEF UTILITY}eLog('LoadSerialFromParser() - failed to create array: ' + Node.Name){$ENDIF};
     end
     else
-      {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerialFromParser() - invalid format of array: ' + Node.Name){$ENDIF};
+      {$IFNDEF UTILITY}eLog('LoadSerialFromParser() - invalid format of array: ' + Node.Name){$ENDIF};
   end;
   EditCloseSerialTypes;
 end;
@@ -3751,7 +3744,7 @@ begin
       if (StoredType = nil) or (StoredType.GetSize <> TypeSize) then
       begin
         Stream.Seek(DataSize, soCurrent);
-        {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerializedFromBinStream() - serialized type not found: ' + Name + '=' + TypeName){$ENDIF};
+        {$IFNDEF UTILITY}eLog('LoadSerializedFromBinStream() - serialized type not found: ' + Name + '=' + TypeName){$ENDIF};
       end
       else
       begin
@@ -3764,14 +3757,14 @@ begin
         else
         begin
           Stream.Seek(DataSize, soCurrent);
-          {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerializedFromBinStream() - invalid serialized type: ' + Name + '=' + TypeName){$ENDIF};
+          {$IFNDEF UTILITY}eLog('LoadSerializedFromBinStream() - invalid serialized type: ' + Name + '=' + TypeName){$ENDIF};
         end;
       end;
     end
     else
     begin
       Stream.Seek(DataSize, soCurrent);
-      {$IFNDEF FILE_LOG_ONLY}eLog('LoadSerializedFromBinStream() - unknown serialized variable: ' + Name + '=' + TypeName){$ENDIF};
+      {$IFNDEF UTILITY}eLog('LoadSerializedFromBinStream() - unknown serialized variable: ' + Name + '=' + TypeName){$ENDIF};
     end;
   end;
 end;
@@ -4192,7 +4185,7 @@ begin
       if (Info.ResolvedType = nil) and (FFramework <> nil) then
         Info.ResolvedType := FFramework.GetTypeByName(Info.TypeName);
       if Info.ResolvedType = nil then
-        {$IFNDEF FILE_LOG_ONLY}eLog('PrepareSerialProcList() - unknown serialized type: ' + Info.TypeName){$ENDIF}
+        {$IFNDEF UTILITY}eLog('PrepareSerialProcList() - unknown serialized type: ' + Info.TypeName){$ENDIF}
       else
       begin
         if Info.SerializeName <> '' then
@@ -4200,7 +4193,7 @@ begin
           Info.Serialize := GetFuncByName(Info.SerializeName);
           if (Info.Serialize = nil) and (FFramework <> nil) then
             Info.Serialize := FFramework.GetFuncByName(Info.SerializeName);
-          {$IFNDEF FILE_LOG_ONLY}
+          {$IFNDEF UTILITY}
           if Info.Serialize = nil then
             eLog('PrepareSerialProcList() - unknown serialize function: ' + Info.SerializeName)
           else if Info.Serialize.GetArgsCount > 5 then
@@ -4214,7 +4207,7 @@ begin
           Info.Unserialize := GetFuncByName(Info.UnserializeName);
           if (Info.Unserialize = nil) and (FFramework <> nil) then
             Info.Unserialize := FFramework.GetFuncByName(Info.UnserializeName);
-          {$IFNDEF FILE_LOG_ONLY}
+          {$IFNDEF UTILITY}
           if Info.Unserialize = nil then
             eLog('PrepareSerialProcList() - unknown unserialize function: ' + Info.UnserializeName)
           else if Info.Unserialize.GetArgsCount > 7 then
@@ -4228,7 +4221,7 @@ begin
           Info.SerializeSize := GetFuncByName(Info.SerializeSizeName);
           if (Info.SerializeSize = nil) and (FFramework <> nil) then
             Info.SerializeSize := FFramework.GetFuncByName(Info.SerializeSizeName);
-          {$IFNDEF FILE_LOG_ONLY}
+          {$IFNDEF UTILITY}
           if Info.SerializeSize = nil then
             eLog('PrepareSerialProcList() - unknown serialize size function: ' + Info.SerializeSizeName)
           else if Info.SerializeSize.GetArgsCount > 5 then
@@ -4242,7 +4235,7 @@ begin
           Info.UnserializePost := GetFuncByName(Info.UnserializePostName);
           if (Info.UnserializePost = nil) and (FFramework <> nil) then
             Info.UnserializePost := FFramework.GetFuncByName(Info.UnserializePostName);
-          {$IFNDEF FILE_LOG_ONLY}
+          {$IFNDEF UTILITY}
           if Info.UnserializePost = nil then
             eLog('PrepareSerialProcList() - unknown unserialize post function: ' + Info.UnserializePostName)
           else if Info.UnserializePost.GetArgsCount > 3 then
@@ -4256,7 +4249,7 @@ begin
           Info.UnserializeSeek := GetFuncByName(Info.UnserializeSeekName);
           if (Info.UnserializeSeek = nil) and (FFramework <> nil) then
             Info.UnserializeSeek := FFramework.GetFuncByName(Info.UnserializeSeekName);
-          {$IFNDEF FILE_LOG_ONLY}
+          {$IFNDEF UTILITY}
           if Info.UnserializeSeek = nil then
             eLog('PrepareSerialProcList() - unknown unserialize seek function: ' + Info.UnserializeSeekName)
           else if (Info.UnserializeSeek.GetArgsCount > 4) or (Info.UnserializeSeek.GetArgByIndex(0).ValueType.TypeKind <> dstcInteger) then
@@ -4274,7 +4267,7 @@ begin
     FBeforeSerialize := GetFuncByName(FBeforeSerializeName);
     if (FBeforeSerialize = nil) and (FFramework <> nil) then
       FBeforeSerialize := FFramework.GetFuncByName(FBeforeSerializeName);
-    {$IFNDEF FILE_LOG_ONLY}
+    {$IFNDEF UTILITY}
     if FBeforeSerialize = nil then
       eLog('PrepareSerialProcList() - unknown before serialize function: ' + FBeforeSerializeName)
     else if (FBeforeSerialize.GetArgsCount <> 1) or (FBeforeSerialize.GetArgByIndex(0).ValueType.TypeKind <> dstcInteger) then
@@ -4288,7 +4281,7 @@ begin
     FAfterSerialize := GetFuncByName(FAfterSerializeName);
     if (FAfterSerialize = nil) and (FFramework <> nil) then
       FAfterSerialize := FFramework.GetFuncByName(FAfterSerializeName);
-    {$IFNDEF FILE_LOG_ONLY}
+    {$IFNDEF UTILITY}
     if FAfterSerialize = nil then
       eLog('PrepareSerialProcList() - unknown after serialize function: ' + FAfterSerializeName)
     else if (FAfterSerialize.GetArgsCount <> 1) or (FAfterSerialize.GetArgByIndex(0).ValueType.TypeKind <> dstcInteger) then
@@ -4302,7 +4295,7 @@ begin
     FFinalSerialize := GetFuncByName(FFinalSerializeName);
     if (FFinalSerialize = nil) and (FFramework <> nil) then
       FFinalSerialize := FFramework.GetFuncByName(FFinalSerializeName);
-    {$IFNDEF FILE_LOG_ONLY}
+    {$IFNDEF UTILITY}
     if FFinalSerialize = nil then
       eLog('PrepareSerialProcList() - unknown final serialize function: ' + FFinalSerializeName)
     else if (FFinalSerialize.GetArgsCount <> 1) or (FFinalSerialize.GetArgByIndex(0).ValueType.TypeKind <> dstcInteger) then
@@ -4316,7 +4309,7 @@ begin
     FBeforeUnserialize := GetFuncByName(FBeforeUnserializeName);
     if (FBeforeUnserialize = nil) and (FFramework <> nil) then
       FBeforeUnserialize := FFramework.GetFuncByName(FBeforeUnserializeName);
-    {$IFNDEF FILE_LOG_ONLY}
+    {$IFNDEF UTILITY}
     if FBeforeUnserialize = nil then
       eLog('PrepareSerialProcList() - unknown before unserialize function: ' + FBeforeUnserializeName)
     else if (FBeforeUnserialize.GetArgsCount <> 1) or (FBeforeUnserialize.GetArgByIndex(0).ValueType.TypeKind <> dstcInteger) then
@@ -4330,7 +4323,7 @@ begin
     FAfterUnserialize := GetFuncByName(FAfterUnserializeName);
     if (FAfterUnserialize = nil) and (FFramework <> nil) then
       FAfterUnserialize := FFramework.GetFuncByName(FAfterUnserializeName);
-    {$IFNDEF FILE_LOG_ONLY}
+    {$IFNDEF UTILITY}
     if FAfterUnserialize = nil then
       eLog('PrepareSerialProcList() - unknown after unserialize function: ' + FAfterUnserializeName)
     else if (FAfterUnserialize.GetArgsCount <> 1) or (FAfterUnserialize.GetArgByIndex(0).ValueType.TypeKind <> dstcInteger) then
@@ -4344,7 +4337,7 @@ begin
     FFinalUnserialize := GetFuncByName(FFinalUnserializeName);
     if (FFinalUnserialize = nil) and (FFramework <> nil) then
       FFinalUnserialize := FFramework.GetFuncByName(FFinalUnserializeName);
-    {$IFNDEF FILE_LOG_ONLY}
+    {$IFNDEF UTILITY}
     if FFinalUnserialize = nil then
       eLog('PrepareSerialProcList() - unknown final unserialize function: ' + FFinalUnserializeName)
     else if (FFinalUnserialize.GetArgsCount <> 1) or (FFinalUnserialize.GetArgByIndex(0).ValueType.TypeKind <> dstcInteger) then

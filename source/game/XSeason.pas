@@ -273,7 +273,7 @@ end;
 { @routine $576F9C TXSeasonSetLibrary_SetTerrainSetLibrary }
 procedure TXSeasonSetLibrary.SetTerrainSetLibrary(Value: TXTerrainSetLibrary);
 begin
-  FTerrainSetLibrary := TXTerrainSetLibrary(Value);
+  FTerrainSetLibrary := Value;
   BuildNull;
 end;
 { @end $576F9C }

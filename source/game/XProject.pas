@@ -1487,7 +1487,7 @@ begin
     RCI.ViewMatrix := @GetScene.CurrentBuffer.ModelViewMatrix;
     RCI.States := GetScene.CurrentBuffer.States;
     RCI.ProxySubObject := False;
-    RCI.SkipWater := True;
+    RCI.IgnoreMaterials := True;
     GetTerrain.FHeightField.DoInitializeSectors;
     Count := GetTerrain.FHeightField.SectorColumns * GetTerrain.FHeightField.SectorRows;
     Loaded := 0;
@@ -2015,7 +2015,7 @@ begin
         RCI.ViewMatrix := @GetScene.CurrentBuffer.ModelViewMatrix;
         RCI.States := GetScene.CurrentBuffer.States;
         RCI.ProxySubObject := False;
-        RCI.SkipWater := True;
+        RCI.IgnoreMaterials := True;
       end;
       if not PreserveTerrain and Assigned(GetScene.CurrentBuffer) and GL_ARB_multitexture then
       begin

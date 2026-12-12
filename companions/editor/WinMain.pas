@@ -606,6 +606,10 @@ uses frmGroupsEditor, frmObjectManagerEdit, XMisc, XBaseActor, XTerrainBorders, 
 
 {$R *.dfm}
 
+const
+  PrintScreenHotKey = 101;
+  AltPrintScreenHotKey = 102;
+
 resourcestring
   SUntitled = 'Untitled';
   SOverwrite = 'OK to overwrite %s';
@@ -2570,7 +2574,7 @@ begin
   Message.Result := 0;
   if Assigned(Project) and (Project.Mode = pmRun) then
   begin
-    if (Message.HotKey >= 101) and (Message.HotKey <= 102) then
+    if (Message.HotKey >= PrintScreenHotKey) and (Message.HotKey <= AltPrintScreenHotKey) then
     begin
       Key := VK_SNAPSHOT;
       Project.KeyDown(Self, Key, KeyboardStateToShiftState);
@@ -2632,6 +2636,8 @@ begin
 end;
 
 function TMainForm.IsShortCut(var Message: TWMKey): Boolean;
+const
+  AltMask = $20000000;
 var
   Key: TShortCut;
   Item: TMenuItem;
@@ -2649,7 +2655,7 @@ begin
       begin
         if GetKeyState(VK_SHIFT) < 0 then Inc(Key, scShift);
         if GetKeyState(VK_CONTROL) < 0 then Inc(Key, scCtrl);
-        if Message.KeyData and $20000000 <> 0 then Inc(Key, scAlt);
+        if Message.KeyData and AltMask <> 0 then Inc(Key, scAlt);
         Item := MainMenu.FindItem(Key, fkShortCut);
         if Assigned(Item) then
         begin
@@ -2657,7 +2663,7 @@ begin
           Result := True;
         end;
       end;
-      if not Result and (Message.KeyData and $20000000 <> 0) and
+      if not Result and (Message.KeyData and AltMask <> 0) and
          (Message.CharCode <> VK_F4) and (Message.CharCode <> 0) and (Message.CharCode <> VK_MENU) then
         if not Assigned(ExternalMenu) then ShowExternMenu
         else
@@ -3009,15 +3015,15 @@ begin
   UnregisterHotKeys;
   if Assigned(Project) and (Project.Mode <> pmEdit) then
   begin
-    RegisterHotKey(Handle, 101, 0, VK_SNAPSHOT);
-    RegisterHotKey(Handle, 102, MOD_ALT, VK_SNAPSHOT);
+    RegisterHotKey(Handle, PrintScreenHotKey, 0, VK_SNAPSHOT);
+    RegisterHotKey(Handle, AltPrintScreenHotKey, MOD_ALT, VK_SNAPSHOT);
   end;
 end;
 
 procedure TMainForm.UnregisterHotKeys;
 begin
-  UnregisterHotKey(Handle, 101);
-  UnregisterHotKey(Handle, 102);
+  UnregisterHotKey(Handle, PrintScreenHotKey);
+  UnregisterHotKey(Handle, AltPrintScreenHotKey);
 end;
 
 procedure TMainForm.PopupMenuGOCatchObjectClick(Sender: TObject);

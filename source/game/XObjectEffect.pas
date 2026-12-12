@@ -1233,7 +1233,7 @@ end;
 { @routine $6CBA2C TXAlphaFadeAnimationEffect_DoApply }
 procedure TXAlphaFadeAnimationEffect.DoApply(var RCI: TRenderContextInfo);
 begin
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     DoApplyDepth(RCI);
     DoApplyCull(RCI);
@@ -1371,7 +1371,7 @@ var
   FaceGroup: TFGVertexIndexList;
 begin
   inherited PostRenderDrawArrays(RCI);
-  if RCI.SkipWater then Exit;
+  if RCI.IgnoreMaterials then Exit;
   Pool := GetCurrentDrawMeshObjectsData;
   if Pool <> nil then
   begin
@@ -1604,7 +1604,7 @@ end;
 { @routine $6CC608 TXZBufferEffect_PreRender }
 procedure TXZBufferEffect.PreRender(Buffer: TOSWSceneBuffer; var RCI: TRenderContextInfo);
 begin
-  if (RCI.SkipWater or FColorBuffer) and ((not RCI.SkipWater) or FNoColorBuffer) then
+  if (RCI.IgnoreMaterials or FColorBuffer) and ((not RCI.IgnoreMaterials) or FNoColorBuffer) then
   begin
     FSavedZWrite := RCI.States.DepthWriteMask;
     FSavedZTest := stDepthTest in RCI.States.EnabledStates;
@@ -1617,7 +1617,7 @@ end;
 { @routine $6CC688 TXZBufferEffect_PostRender }
 procedure TXZBufferEffect.PostRender(Buffer: TOSWSceneBuffer; var RCI: TRenderContextInfo);
 begin
-  if (RCI.SkipWater or FColorBuffer) and ((not RCI.SkipWater) or FNoColorBuffer) then
+  if (RCI.IgnoreMaterials or FColorBuffer) and ((not RCI.IgnoreMaterials) or FNoColorBuffer) then
   begin
     if FSavedZTest <> FZTest then RCI.States.SetGLState(stDepthTest, FSavedZTest);
     if FSavedZWrite <> FZWrite then RCI.States.SetDepthWriteMask(FSavedZWrite);
@@ -3464,7 +3464,7 @@ var
   UnusedColors: array[0..1] of TVector;
 begin
   FMaterialApplied := False;
-  if FEnable and not RCI.SkipWater then
+  if FEnable and not RCI.IgnoreMaterials then
   begin
     if GetUseShaderID then
     begin
@@ -4509,7 +4509,7 @@ end;
 procedure TXSecMaterialEffect.DoApply(var RCI: TRenderContextInfo);
 begin
   FMaterialApplied := False;
-  if RCI.SkipWater then Exit;
+  if RCI.IgnoreMaterials then Exit;
   if IsMultiPass then
   begin
     FSavedDepthFunc := Ord(RCI.States.DepthFunc);
@@ -4802,7 +4802,7 @@ var
   Obj: TOSWBaseSceneObject;
 begin
   if FMultitexture then DoUnApply(RCI)
-  else if not RCI.SkipWater then
+  else if not RCI.IgnoreMaterials then
   begin
     DoApply(RCI);
     Obj := OwnerBaseSceneObject;
@@ -5831,7 +5831,7 @@ end;
 { @routine $6D85EC TXHighlightEffect_PostRender }
 procedure TXHighlightEffect.PostRender(Buffer: TOSWSceneBuffer; var RCI: TRenderContextInfo);
 begin
-  if not RCI.SkipWater and (RCI.DrawState <> dsPrinting) and FVisible and (FHighlightRender <> nil) then
+  if not RCI.IgnoreMaterials and (RCI.DrawState <> dsPrinting) and FVisible and (FHighlightRender <> nil) then
     FHighlightRender.AddMaterialInd(OwnerBaseSceneObject, FMaterialIndex);
 end;
 { @end $6D85EC }

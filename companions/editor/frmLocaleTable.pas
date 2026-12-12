@@ -367,7 +367,8 @@ end;
 
 procedure TFormLocaleTable.FindCyrillicClick(Sender: TObject);
 const
-  Cyrillic = '???'#$A6#$A7'??'#$AB'??????AAAAAA?CEEEEIIII?NOOOOO?OUUUUY??aaaaaa?ceeeeiiii?nooooo?ouuuuy?y';
+  // The editor's search string at $7327E0 contains these literal question marks.
+  SearchChars = '???'#$A6#$A7'??'#$AB'??????AAAAAA?CEEEEIIII?NOOOOO?OUUUUY??aaaaaa?ceeeeiiii?nooooo?ouuuuy?y';
 var
   I, J: Integer;
   S: AnsiString;
@@ -377,7 +378,7 @@ begin
     begin
       S := FTable.GetValueByIndex(I);
       for J := Length(S) downto 1 do
-        if Pos(S[J], Cyrillic) > 0 then
+        if Pos(S[J], SearchChars) > 0 then
         begin
           ListBoxTable.ItemIndex := ListBoxTable.Items.IndexOf(FTable.GetKeyByIndex(I));
           ListBoxTableClick(ListBoxTable);

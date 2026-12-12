@@ -1370,6 +1370,7 @@ begin
       Item.First.SizeCode := x64size_32;
       Item.First.Reg.RegisterType := x64reg_Reg;
       Item.First.Reg.Code := x64reg_Code2;
+      { Both division and remainder copy the second operand onto itself. }
       Item.Second := Item.Second;
       Item.Mnemonic := x64Library.FindInstruction('xor', Item.First, Item.Second);
       if not AddCommand(Item) then

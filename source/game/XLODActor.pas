@@ -1281,7 +1281,7 @@ var
   LocalOrigin, LocalDirection: TVector;
   I: Integer;
 begin
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(LocalOrigin, Owner.AbsoluteToLocal(Origin));
   SetVector(LocalDirection, Owner.AbsoluteToLocal(Direction));
   Result := Octree.RayCastIntersect(LocalOrigin, LocalDirection, Point, Normal, Triangle);
@@ -1306,7 +1306,7 @@ function TXLODActorCollection.OctreeRayCastIntersect(const Origin, Direction: TV
 var
   LocalOrigin, LocalDirection: TVector;
 begin
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(LocalOrigin, Owner.AbsoluteToLocal(Origin));
   SetVector(LocalDirection, Owner.AbsoluteToLocal(Direction));
   Result := Octree.RayCastIntersect(LocalOrigin, LocalDirection, Point, Normal);
@@ -1329,7 +1329,7 @@ var
   Radius, HitDot: Double;
   HitCount: Integer;
 begin
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
   Result := False;
   if not Owner.PointInObject(Point) then Exit;
   Radius := Owner.BoundingSphereRadius;
@@ -1355,7 +1355,7 @@ function TXLODActorCollection.OctreeSphereSweepIntersect(const Origin, Direction
 var
   LocalOrigin, LocalDirection: TVector;
 begin
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(LocalOrigin, Owner.AbsoluteToLocal(Origin));
   SetVector(LocalDirection, Owner.AbsoluteToLocal(Direction));
   Result := Octree.SphereSweepIntersect(LocalOrigin, LocalDirection, Distance, Radius, Point, Normal);
@@ -1374,7 +1374,7 @@ end;
 function TXLODActorCollection.OctreeTriangleIntersect(const A, B, C: TAffineVector): Boolean;
 var ALocal, BLocal, CLocal: TAffineVector;
 begin
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(ALocal, Owner.AbsoluteToLocal(A));
   SetVector(BLocal, Owner.AbsoluteToLocal(B));
   SetVector(CLocal, Owner.AbsoluteToLocal(C));
@@ -1384,7 +1384,7 @@ end;
 function TXLODActorCollection.OctreeAABBIntersect(const Box: TAABB; ObjMatrix, InvObjMatrix: TMatrix; Triangles: TAffineVectorList): Boolean;
 var M1To2, M2To1: TMatrix;
 begin
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
   MatrixMultiply(ObjMatrix, Owner.InvAbsoluteMatrix, M1To2);
   MatrixMultiply(Owner.AbsoluteMatrix, InvObjMatrix, M2To1);
   Result := Octree.AABBIntersect(Box, M1To2, M2To1, Triangles);
@@ -2552,10 +2552,10 @@ end;
 procedure TXLODActor.DoLODRender(var RCI: TRenderContextInfo);
 begin
   if not TXLODActorCollection(Actors.List^[ActorIndex]).Prepared then DoRenderPrepare(RCI);
-  if RCI.SkipWater and (Tag = 300) and (SqrDistanceToCamera > FTagFloat) then Exit;
+  if RCI.IgnoreMaterials and (Tag = 300) and (SqrDistanceToCamera > FTagFloat) then Exit;
   if (SqrDistanceToCamera < DistanceMax2) or (RCI.DrawState = dsPrinting) then
   begin
-    if RCI.SkipWater then LowerCurrentLODActor(1);
+    if RCI.IgnoreMaterials then LowerCurrentLODActor(1);
     FrameInterpolation := GetCurrentLODActorItem.FrameInterpolation;
     DoBaseRender(RCI);
   end;
@@ -2729,7 +2729,7 @@ var
     SavedBlendEnd, SavedStart, SavedEnd: Integer;
   SavedDelta: Single;
   SavedMode: TActorAnimationMode;
-  SavedSkipWater: Boolean;
+  SavedIgnoreMaterials: Boolean;
 begin
   Collection := TXLODActorCollection(TImposter(Imposter).ImpostoredObject);
   if TXLODActorItem(Collection.Items.List^[0]).GetFirstMorphableMeshObject.MorphTargets.Count > 1 then
@@ -2762,8 +2762,8 @@ begin
   CurrentFrameDelta := 0;
   AnimationMode := aamNone;
 
-  SavedSkipWater := RCI.SkipWater;
-  RCI.SkipWater := False;
+  SavedIgnoreMaterials := RCI.IgnoreMaterials;
+  RCI.IgnoreMaterials := False;
   glPushMatrix;
   glMultMatrixf(FMatrix);
   if Assigned(TImposter(Imposter).Material) then
@@ -2775,7 +2775,7 @@ begin
   end
   else DoRenderMesh(RCI);
   glPopMatrix;
-  RCI.SkipWater := SavedSkipWater;
+  RCI.IgnoreMaterials := SavedIgnoreMaterials;
 
   SetActorIndex(SavedActor);
   SetLODIndex(SavedLOD);
@@ -2953,7 +2953,7 @@ begin
     Group := Mesh.FaceGroups.GetFaceGroup(0);
     UV := TFGIndexTexCoordList(Group).TexCoords.Data;
     Indices := TFGVertexIndexList(Group).VertexIndices.Data;
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       if HasNormals then
       begin
@@ -3208,7 +3208,7 @@ begin
       PooledMeshData.PooledTexCoords.SetCount(PooledMeshData.PooledTexCoords.Count + TFGVertexIndexList(Group).VertexIndices.Count * 100);
       if GotColors then PooledMeshData.PooledColors.SetCount(PooledMeshData.PooledColors.Count + TFGVertexIndexList(Group).VertexIndices.Count * 100);
     end;
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       if HasNormals then
       begin
@@ -3251,7 +3251,7 @@ end;
 { @routine $566E78 TXLODActor_EndPoolRenderDrawArrays }
 procedure TXLODActor.EndPoolRenderDrawArrays(var RCI: TRenderContextInfo);
 begin
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     glEnableClientState($8074);
     glVertexPointer(3, $1406, 0, PooledMeshData.PooledPositions.Data);

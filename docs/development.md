@@ -109,7 +109,9 @@ All three programs share `source/framework/` and `source/game/`. A unit
 in `companions/<name>/` takes precedence over a shared unit with the same
 name, as with the editor's `WinMain`. The builds define `COMPANION` and
 one of `EDITOR`, `MODMAN` or `CONFIG`. ModMan and Config also define
-`FILE_LOG_ONLY` to omit diagnostic calls and their argument evaluation.
+`UTILITY` for their shared differences from the editor and game. These
+include file-only logging, mouse coordinates passed directly to
+`mouse_event`, and rendering children without recursing into grandchildren.
 
 ## Source and compiler
 

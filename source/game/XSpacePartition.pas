@@ -3816,7 +3816,7 @@ var
   Row, Column: Integer;
   Cell: TXSpaceSector;
 begin
-  if (FSectors <> nil) and (not FSorting) and (not RCI.SkipWater) then
+  if (FSectors <> nil) and (not FSorting) and (not RCI.IgnoreMaterials) then
   begin
     FOverlayPool := nil;
     FReflectionPool := nil;
@@ -4003,7 +4003,7 @@ var
   Ref: Single;
   Func: TComparisonFunction;
 begin
-  if RCI.SkipWater then Exit;
+  if RCI.IgnoreMaterials then Exit;
   AlphaTest := stAlphaTest in RCI.States.EnabledStates;
   Func := RCI.States.AlphaFunction;
   Ref := RCI.States.AlphaReference;
@@ -4047,7 +4047,7 @@ var
   MaterialApplied: Boolean;
 begin
   RCI.CurrentLibMaterial := TXRenderPoolItem(Pool).Material;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     MaterialApplied := True;
     TXRenderPoolItem(Pool).Material.Apply(RCI);
@@ -4137,14 +4137,14 @@ var
 begin
   SavedSort := RCI.ObjectsSorting;
   RCI.ObjectsSorting := osNone;
-  if RCI.SkipWater then Group := FShaderPools.IMPools else Group := FShaderPools.NormalPools;
+  if RCI.IgnoreMaterials then Group := FShaderPools.IMPools else Group := FShaderPools.NormalPools;
   if Mode then
   begin
     SavedShader := TXShadowMap(FParent).LightShader.GetAppliedShader;
     SavedID := TXShadowMap(FParent).LightShader.ShaderID;
     SavedTarget := TXShadowMap(FParent).LightShader.ShaderTarget;
     if SavedShader <> nil then RCI.States.UnApplyShader(TXShadowMap(FParent).LightShader, @RCI);
-    if RCI.SkipWater then
+    if RCI.IgnoreMaterials then
       Shader := TXShadowMap(FParent).LightShader.GetShaderByID(-7)
     else Shader := nil;
     if Shader <> nil then
@@ -4259,7 +4259,7 @@ var
   Target: TXShaderTarget;
 begin
   Water := TXRenderTree(FParent.FParent).FTerrain.WaterManager;
-  if (RCI.States.DrawState <> 1) or RCI.SkipWater or (Water = nil) or
+  if (RCI.States.DrawState <> 1) or RCI.IgnoreMaterials or (Water = nil) or
     (Water.Quality < wrmHigh) or (RCI.DrawState = dsPrinting) or
     not Water.Shader.GetGLSLEnable or not Water.Shader.GetGLFBOSupport then Exit;
   SavedCulling := RCI.VisibilityCulling;
@@ -4348,7 +4348,7 @@ var
   Sector: TXSpaceSector;
 begin
   Water := TXRenderTree(FParent.FParent).FTerrain.WaterManager;
-  if not RCI.SkipWater and (Water <> nil) and (FVisible or (Water.Quality = wrmLow)) then
+  if not RCI.IgnoreMaterials and (Water <> nil) and (FVisible or (Water.Quality = wrmLow)) then
   begin
     glMatrixMode($1700);
     glPushMatrix;
@@ -4535,7 +4535,7 @@ var
   MaterialApplied: Boolean;
 begin
   RCI.CurrentLibMaterial := TXRenderPoolItem(Pool).Material;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     MaterialApplied := True;
     TXRenderPoolItem(Pool).Material.Apply(RCI);
@@ -4577,14 +4577,14 @@ var
   SavedID: Integer;
   SavedTarget: TXShaderTarget;
 begin
-  if RCI.SkipWater then Group := FExtraShaderPools.IMPools else Group := FExtraShaderPools.NormalPools;
+  if RCI.IgnoreMaterials then Group := FExtraShaderPools.IMPools else Group := FExtraShaderPools.NormalPools;
   if Mode then
   begin
     SavedShader := TXShadowMap(FParent).LightShader.GetAppliedShader;
     SavedID := TXShadowMap(FParent).LightShader.ShaderID;
     SavedTarget := TXShadowMap(FParent).LightShader.ShaderTarget;
     if SavedShader <> nil then RCI.States.UnApplyShader(TXShadowMap(FParent).LightShader, @RCI);
-    if RCI.SkipWater then
+    if RCI.IgnoreMaterials then
       Shader := TXShadowMap(FParent).LightShader.GetShaderByID(-7)
     else Shader := nil;
     if Shader <> nil then
@@ -4777,7 +4777,7 @@ begin
       FDeferredShaderPool := nil;
       FDeferredShader := nil;
       FReflectionPool := nil;
-      if not RCI.SkipWater then
+      if not RCI.IgnoreMaterials then
       begin
         GetQuadrangleExtents(FVisibleQuad, Minimum, Maximum);
         FMinColumn := PositionXToIndexSectorArray(Minimum[FAxisX]);
@@ -4852,7 +4852,7 @@ begin
           end;
         RenderDirectChildrenHighLOD(RCI);
       end
-      else if RCI.SkipWater then
+      else if RCI.IgnoreMaterials then
       begin
         for Row := FMinRow to FMaxRow do
           for Column := FMinColumn to FMaxColumn do
@@ -4915,7 +4915,7 @@ begin
         RenderDirectChildren(RCI);
       end;
 
-      if not RCI.SkipWater then
+      if not RCI.IgnoreMaterials then
       begin
         RenderShaderLODPoolCollection(RCI, TXShadowMap(FParent).LightShader.Enabled and
           TXShadowMap(FParent).LightShader.GetGLSLSupport);

@@ -1240,7 +1240,7 @@ var
   OldDepthFunc: TComparisonFunction;
   OldCullFace, OldTexture2D, OldLighting, OldBlend, OldDepthWrite, OldDepthTest: Boolean;
 begin
-  if RCI.SkipWater then
+  if RCI.IgnoreMaterials then
     Exit;
   Timer := StartPrecisionTimer;
   PSingle(@MinDist)^ := Scene.CurrentCamera.NearPlane + 1;

@@ -350,7 +350,7 @@ var
 begin
   if GetMaster = nil then
   begin
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, 'Master=nil'){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(False, 'Master=nil'){$ENDIF};
     Exit;
   end;
   Node.WriteAsString('GameName', GameName);

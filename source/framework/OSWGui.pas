@@ -917,7 +917,7 @@ begin
   DoLastAlphaScale;
   FPosition.FCoords[0] := AlignX;
   FPosition.FCoords[1] := AlignY;
-  if RCI.SkipWater or FRenderDisabled then
+  if RCI.IgnoreMaterials or FRenderDisabled then
   begin
     FRenderBounds.Left := 0;
     FRenderBounds.Top := 0;

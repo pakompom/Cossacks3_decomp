@@ -253,6 +253,7 @@ begin
         tkwXor: Accumulator := Integer(Accumulator) xor Integer(Value);
       end;
     end;
+    { The original explicitly reassigns LeftType when no promotion is needed. }
     case LeftType.TypeKind of
       dstcString:
         case ValueType.TypeKind of

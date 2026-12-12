@@ -234,7 +234,7 @@ begin
     FPosition.SetCoordinate(1, AlignY);
     HScroll.SetLogicWidth(FLogicWidth);
     VScroll.SetLogicHeight(FLogicHeight);
-    if RCI.SkipWater or FRenderDisabled then
+    if RCI.IgnoreMaterials or FRenderDisabled then
     begin
       FRenderBounds.Left := 0;
       FRenderBounds.Top := 0;

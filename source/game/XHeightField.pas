@@ -704,7 +704,7 @@ end;
 procedure TXHeightField.BuildList(var RCI: TRenderContextInfo);
 begin
   if not Assigned(TerrainData) or (TerrainData.Width = 0) or (TerrainData.Height = 0) or not Assigned(MaterialLibrary) then Exit;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     if RCI.States.DrawState = 1 then
     begin
@@ -775,7 +775,7 @@ begin
       TriangleCount := TriangleCount + Sector.TriangleCount;
     end;
   end;
-  if (not RCI.SkipWater) and ((hfoTwoSided in Options) or (DrawMode <> hfcmNone)) then
+  if (not RCI.IgnoreMaterials) and ((hfoTwoSided in Options) or (DrawMode <> hfcmNone)) then
   begin
     if hfoTwoSided in Options then
     begin
@@ -797,7 +797,7 @@ begin
   end;
   if (TerrainMode <> tdmHidden) and (Cache.ActiveList.Count > 0) then
   begin
-    if not RCI.SkipWater then FieldMaterial.Apply(RCI);
+    if not RCI.IgnoreMaterials then FieldMaterial.Apply(RCI);
     for I := 0 to Cache.ActiveList.Count - 1 do
     begin
       Sector := TXHeightFieldSector(Cache.ActiveList[I]);
@@ -805,9 +805,9 @@ begin
       vMeshesRenderCount := vMeshesRenderCount + 1;
       vMeshesTriangleCount := vMeshesTriangleCount + Sector.TriangleCount;
     end;
-    if not RCI.SkipWater then FieldMaterial.UnApply(RCI);
+    if not RCI.IgnoreMaterials then FieldMaterial.UnApply(RCI);
   end;
-  if (not RCI.SkipWater) and ((hfoTwoSided in Options) or (DrawMode <> hfcmNone)) then
+  if (not RCI.IgnoreMaterials) and ((hfoTwoSided in Options) or (DrawMode <> hfcmNone)) then
   begin
     if hfoTwoSided in Options then
     begin

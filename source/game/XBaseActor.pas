@@ -754,7 +754,7 @@ begin
             if Following > Last then Following := Last
             else if Following < First then Following := First;
           end;
-          if (Frame = Following) or RCI.SkipWater then
+          if (Frame = Following) or RCI.IgnoreMaterials then
             GetMeshObjects.MorphTo(Frame)
           else GetMeshObjects.Lerp(Frame, Following, CurrentFrameDelta);
           GetMeshObjects.BuildList(RCI);
@@ -858,7 +858,7 @@ begin
               if Following > Last then Following := Last
               else if Following < First then Following := First;
             end;
-            if (Frame = Following) or RCI.SkipWater then
+            if (Frame = Following) or RCI.IgnoreMaterials then
               TSkinnedMeshObject(GetMeshObjects.GetMeshObject(0)).BuildListExt(Frame, RCI)
             else TSkinnedMeshObject(GetMeshObjects.GetMeshObject(0)).BuildListLerpExt(Frame, Following, CurrentFrameDelta, RCI);
           end;
@@ -1423,7 +1423,7 @@ var ColorMaterialWasEnabled: Boolean;
   end;
 
 begin
-  if RCI.SkipWater then
+  if RCI.IgnoreMaterials then
   begin
     if FActorType = aarTransform then
     begin
@@ -1488,7 +1488,7 @@ begin
     mnoDefault: ;
     mnoInvert: RCI.States.InvertGLFrontFace;
   end;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     if UseMeshMaterials and Assigned(MaterialLibrary) then
     begin
@@ -1523,7 +1523,7 @@ var Enabled: Boolean;
 begin
   if Assigned(RCI.CurrentLibMaterial) then
   begin
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       if GotColors then TOSWLibMaterial(RCI.CurrentLibMaterial).Material.ApplyFaceProperties(RCI);
       DoRenderMesh(RCI);
@@ -1542,9 +1542,9 @@ begin
         end
         else
         begin
-          RCI.SkipWater := False;
+          RCI.IgnoreMaterials := False;
           DoRenderMesh(RCI);
-          RCI.SkipWater := True;
+          RCI.IgnoreMaterials := True;
         end;
       end
       else DoRenderMesh(RCI);

@@ -1107,7 +1107,7 @@ var
   BlendDestination: TDstBlendFunction;
   DepthTestEnabled, Texture2D, LightingEnabled, Blending, AlphaTestEnabled, ColorMaterialEnabled: Boolean;
 begin
-  if not FVisible or RCI.SkipWater or (FLineOfSight.FCount = 0) then Exit;
+  if not FVisible or RCI.IgnoreMaterials or (FLineOfSight.FCount = 0) then Exit;
   BuildMesh;
   glGetFloatv($B00, @CurrentColor);
   DepthWrite := RCI.States.DepthWriteMask;

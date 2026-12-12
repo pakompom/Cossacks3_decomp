@@ -19,14 +19,14 @@ worker = "config"
 entry = "companions/config/config.dpr"
 binary = "game/config.exe"
 units = ["source/framework", "source/game"]
-defines = ["CONFIG", "FILE_LOG_ONLY", "COMPANION"]
+defines = ["CONFIG", "UTILITY", "COMPANION"]
 
 [programs.modman]
 worker = "modman"
 entry = "companions/modman/modman.dpr"
 binary = "game/modman.exe"
 units = ["source/framework", "source/game"]
-defines = ["MODMAN", "FILE_LOG_ONLY", "COMPANION"]
+defines = ["MODMAN", "UTILITY", "COMPANION"]
 
 [target]
 build = "cossacks3-gog-2.2.3.92.6008"

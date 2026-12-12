@@ -114,7 +114,7 @@ var
   Target: TXShaderTarget;
   DrawState: TDrawState;
 begin
-  if (not RCI.SkipWater) and FEnabled then
+  if (not RCI.IgnoreMaterials) and FEnabled then
   begin
     glMatrixMode($1701);
     glPushMatrix;

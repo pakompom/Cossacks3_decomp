@@ -1530,7 +1530,7 @@ begin
           end;
         end
         else
-          {$IFNDEF FILE_LOG_ONLY}eLog('TXPattern.Stand()-pattern: ' + FName + ', failed to create gameobject: ' +
+          {$IFNDEF UTILITY}eLog('TXPattern.Stand()-pattern: ' + FName + ', failed to create gameobject: ' +
             PatternObject.FRaceName + ' ' + PatternObject.FBaseName){$ENDIF};
       end;
     end;

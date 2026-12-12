@@ -4382,8 +4382,8 @@ begin
           for I := 0 to GetCountGameObjects - 1 do
           begin
             HitObject := TXGameObject(FGameObjects.List^[I]);
-            LastPoint := TXCastleWallCell(TXGameObject(HitObject).FMoveData.FWantWallCell).Position;
-            TXGameObject(HitObject).FMoveData.GetPointsInfo(TXGameObject(HitObject).FMoveData.GetPointCount - 1).Position := LastPoint;
+            LastPoint := TXCastleWallCell(HitObject.FMoveData.FWantWallCell).Position;
+            HitObject.FMoveData.GetPointsInfo(HitObject.FMoveData.GetPointCount - 1).Position := LastPoint;
           end;
         end
         else if not FCircularBuilded then

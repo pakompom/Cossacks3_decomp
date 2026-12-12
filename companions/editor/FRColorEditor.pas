@@ -163,6 +163,10 @@ begin
 end;
 
 procedure TRColorEditor.DrawContents;
+const
+  RedShift = 0;
+  GreenShift = 8;
+  BlueShift = 16;
 var
   X, Y, V, P: Integer;
   R, G, B, A, Light, Dark: TColor;
@@ -206,10 +210,10 @@ begin
     for X := 1 to 126 do
     begin
       V := X * 256 div 128;
-      A := V shl 8 + V shl 0 + V shl 16;
-      R := FGreen shl 8 + V shl 0 + FBlue shl 16;
-      G := FRed + V shl 8 + FBlue shl 16;
-      B := FRed + FGreen shl 8 + V shl 16;
+      A := V shl GreenShift + V shl RedShift + V shl BlueShift;
+      R := FGreen shl GreenShift + V shl RedShift + FBlue shl BlueShift;
+      G := FRed shl RedShift + V shl GreenShift + FBlue shl BlueShift;
+      B := FRed shl RedShift + FGreen shl GreenShift + V shl BlueShift;
       for Y := 1 to 5 do
       begin
         Pixels[X + 40, Y + 8] := R;

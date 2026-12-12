@@ -1022,7 +1022,7 @@ end;
 
 procedure TFormProperties.ClearCommand;
 var
-  I: Integer;
+  I: Integer; // The original reserves one unused four-byte local.
 begin
   LabelCmdName.Enabled := False;
   EditCmdName.OnChange := nil;

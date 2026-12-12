@@ -409,7 +409,7 @@ var
   ScreenScale: Single;
   DepthTest, DepthWrite: Boolean;
 begin
-  if RCI.SkipWater then Exit;
+  if RCI.IgnoreMaterials then Exit;
   DepthTest := stDepthTest in RCI.States.EnabledStates;
   DepthWrite := RCI.States.DepthWriteMask;
   RCI.States.Enable(stDepthTest);

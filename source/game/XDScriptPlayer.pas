@@ -2502,6 +2502,7 @@ begin
         Direction := XVector;
       dirx := Direction[0];
       diry := Direction[2];
+      { Both army direction callbacks reload and store their outputs before computing the angle. }
       dirx := dirx;
       diry := diry;
       angle := RadToDeg(AngleBySinCos(dirx, diry));

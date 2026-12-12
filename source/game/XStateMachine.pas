@@ -855,7 +855,7 @@ begin
       Break;
     end;
   Result := FLastIndex;
-  {$IFNDEF FILE_LOG_ONLY}
+  {$IFNDEF UTILITY}
   if (Result = -1) and (Statename <> '') then
     eLog('error (%s): TXStateMachine.IndexOfState(%s)', [FFileScript, Statename]);
   {$ENDIF}
@@ -878,7 +878,7 @@ begin
       Result := GetStates(I);
       Break;
     end;
-  {$IFNDEF FILE_LOG_ONLY}
+  {$IFNDEF UTILITY}
   if (Result = nil) and (Name <> '') then
     eLog('error (%s): TXStateMachine.StateByName(%s)', [FFileScript, Name]);
   {$ENDIF}
@@ -1473,7 +1473,7 @@ begin
   begin
     TDSProgram(FProgram).DebugOwner := Self;
     SetupArgsIndices;
-    {$IFNDEF FILE_LOG_ONLY}if FCompileFailed then eLog('Compile script error: %s', [FName]){$ENDIF};
+    {$IFNDEF UTILITY}if FCompileFailed then eLog('Compile script error: %s', [FName]){$ENDIF};
   end;
 end;
 { @end $864C6C }
@@ -2323,7 +2323,7 @@ begin
           if (CurrentType = nil) or (CurrentType.GetSize <> TypeSize) then
           begin
             Stream.Seek(DataSize, soCurrent);
-            {$IFNDEF FILE_LOG_ONLY}eLog('LoadDataFromStream() - serialized type of argument not found: ' + Name + '=' + TypeName){$ENDIF};
+            {$IFNDEF UTILITY}eLog('LoadDataFromStream() - serialized type of argument not found: ' + Name + '=' + TypeName){$ENDIF};
           end
           else
           begin
@@ -2340,7 +2340,7 @@ begin
           if (CurrentType = nil) or ((Info <> nil) and (Info.Size <> TypeSize)) then
           begin
             Stream.Seek(DataSize, soCurrent);
-            {$IFNDEF FILE_LOG_ONLY}eLog('LoadDataFromStream() - serialized type of argument not found: ' + Name + '=' + TypeName){$ENDIF};
+            {$IFNDEF UTILITY}eLog('LoadDataFromStream() - serialized type of argument not found: ' + Name + '=' + TypeName){$ENDIF};
           end
           else
           begin
@@ -2357,7 +2357,7 @@ begin
               if CurrentType.GetSize <> TypeSize then
               begin
                 Stream.Seek(DataSize, soCurrent);
-                {$IFNDEF FILE_LOG_ONLY}eLog('LoadDataFromStream() - invalid serialized type of argument: ' + Name + '=' + TypeName){$ENDIF};
+                {$IFNDEF UTILITY}eLog('LoadDataFromStream() - invalid serialized type of argument: ' + Name + '=' + TypeName){$ENDIF};
               end
               else
               begin
@@ -2368,7 +2368,7 @@ begin
             else if StoredType.GetSize <> TypeSize then
             begin
               Stream.Seek(DataSize, soCurrent);
-              {$IFNDEF FILE_LOG_ONLY}eLog('LoadDataFromStream() - invalid serialized type of argument: ' + Name + '=' + TypeName){$ENDIF};
+              {$IFNDEF UTILITY}eLog('LoadDataFromStream() - invalid serialized type of argument: ' + Name + '=' + TypeName){$ENDIF};
             end
             else if DMScript.IsSameTypes(CurrentType, StoredType, False) then
             begin
@@ -2383,7 +2383,7 @@ begin
             else
             begin
               Stream.Seek(DataSize, soCurrent);
-              {$IFNDEF FILE_LOG_ONLY}eLog('LoadDataFromStream() - invalid serialized type of argument: ' + Name + '=' + TypeName){$ENDIF};
+              {$IFNDEF UTILITY}eLog('LoadDataFromStream() - invalid serialized type of argument: ' + Name + '=' + TypeName){$ENDIF};
             end;
           end;
         end;

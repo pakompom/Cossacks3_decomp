@@ -458,7 +458,7 @@ begin
       if Sqrt(Sqr(FPosition.FCoords[0]) + Sqr(FPosition.FCoords[2])) > AlphaLerpDistance then
         Color[3] := ClampValue(1 - (Sqrt(Sqr(FPosition.FCoords[0]) + Sqr(FPosition.FCoords[2])) -
           AlphaLerpDistance) / (TXCloudsBlock(FParent).Horizon - AlphaLerpDistance), 0, 1) - 0.1;
-    if RenderSelf and not RCI.SkipWater then
+    if RenderSelf and not RCI.IgnoreMaterials then
     begin
       Material.Apply(RCI);
       glColor4fv(@Color);

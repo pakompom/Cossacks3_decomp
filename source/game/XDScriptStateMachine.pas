@@ -1742,7 +1742,7 @@ var
   UnitList: TDSBaseObjectList;
   ScriptUnit: TDSUnit;
 begin
-  {$IFNDEF FILE_LOG_ONLY}
+  {$IFNDEF UTILITY}
   UnitList := TDSBaseObjectList.Create(nil, True);
   UnitList.Add(DMScript);
   for I := 0 to UnitList.Count - 1 do

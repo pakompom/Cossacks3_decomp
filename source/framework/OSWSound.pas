@@ -708,6 +708,7 @@ begin
   FMaxRadius := 0.1;
   FSample := nil;
   FRandomOffset := 0;
+  { The original constructor clears this flag twice. }
   FKillSndOutRad := False;
   FKillSndOutRad := False;
 end;

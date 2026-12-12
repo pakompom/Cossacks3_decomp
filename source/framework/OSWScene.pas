@@ -1072,8 +1072,6 @@ const
   GL_CONSTANT_ATTENUATION = $1207;
   GL_LINEAR_ATTENUATION = $1208;
   GL_QUADRATIC_ATTENUATION = $1209;
-  GL_MODELVIEW_MATRIX = $0BA6;
-  GL_PROJECTION_MATRIX = $0BA7;
   GL_DEPTH_BUFFER_BIT = $0100;
   GL_STENCIL_BUFFER_BIT = $0400;
   GL_COLOR_BUFFER_BIT = $4000;
@@ -4176,7 +4174,7 @@ begin
   begin
     if Assigned(Scene) then
       Scene.CurrentObject := Self;
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       FMaterial.Apply(RCI);
       repeat
@@ -4688,7 +4686,7 @@ begin
     RCI.ViewMatrix := @ModelView;
     RCI.States := Scene.CurrentBuffer.States;
     RCI.ProxySubObject := False;
-    RCI.SkipWater := (roNoColorBuffer in Scene.CurrentBuffer.ContextOptions) or (RCI.DrawState = dsPicking);
+    RCI.IgnoreMaterials := (roNoColorBuffer in Scene.CurrentBuffer.ContextOptions) or (RCI.DrawState = dsPicking);
 
     for Index := 0 to Objects.Count - 1 do
       if TOSWBaseSceneObject(Objects[Index]).FVisible then
@@ -4773,7 +4771,7 @@ begin
   RCI.ViewMatrix := @ModelView;
   RCI.States := Scene.CurrentBuffer.States;
   RCI.ProxySubObject := False;
-  RCI.SkipWater := (roNoColorBuffer in Scene.CurrentBuffer.ContextOptions) or (RCI.DrawState = dsPicking);
+  RCI.IgnoreMaterials := (roNoColorBuffer in Scene.CurrentBuffer.ContextOptions) or (RCI.DrawState = dsPicking);
 
   for Index := 0 to Objects.Count - 1 do
     if TOSWBaseSceneObject(Objects[Index]).FVisible then
@@ -4856,7 +4854,7 @@ begin
     RCI.ViewMatrix := @ModelView;
     RCI.States := Scene.CurrentBuffer.States;
     RCI.ProxySubObject := False;
-    RCI.SkipWater := (roNoColorBuffer in Scene.CurrentBuffer.ContextOptions) or (RCI.DrawState = dsPicking);
+    RCI.IgnoreMaterials := (roNoColorBuffer in Scene.CurrentBuffer.ContextOptions) or (RCI.DrawState = dsPicking);
 
     if BaseObject = nil then
       Render(RCI)
@@ -6196,8 +6194,8 @@ begin
   RCI.States := Buffer.States;
   RCI.States.ResetStates;
   RCI.ProxySubObject := False;
-  RCI.SkipWater := (roNoColorBuffer in Buffer.ContextOptions) or (RCI.DrawState = dsPicking);
-  if RCI.SkipWater then
+  RCI.IgnoreMaterials := (roNoColorBuffer in Buffer.ContextOptions) or (RCI.DrawState = dsPicking);
+  if RCI.IgnoreMaterials then
     glColorMask(False, False, False, False)
   else
     glColorMask(True, True, True, True);
@@ -6319,8 +6317,8 @@ begin
   RCI.PixelsPerInch := Buffer.PixelsPerInch;
   RCI.ViewMatrix := @Buffer.ModelViewMatrix;
   RCI.ProxySubObject := False;
-  RCI.SkipWater := (roNoColorBuffer in Buffer.ContextOptions) or (RCI.DrawState = dsPicking);
-  if RCI.SkipWater then
+  RCI.IgnoreMaterials := (roNoColorBuffer in Buffer.ContextOptions) or (RCI.DrawState = dsPicking);
+  if RCI.IgnoreMaterials then
     glColorMask(False, False, False, False)
   else
     glColorMask(True, True, True, True);

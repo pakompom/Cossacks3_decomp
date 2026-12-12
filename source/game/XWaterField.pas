@@ -117,7 +117,7 @@ var
   CustomCoords: Boolean;
 begin
   Provider := GetWaterManager;
-  if (not RCI.SkipWater) and Assigned(Provider) then
+  if (not RCI.IgnoreMaterials) and Assigned(Provider) then
   begin
     H := AbsoluteY;
     Scale := Provider.GetCurrentWaterAlpha;

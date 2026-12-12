@@ -168,42 +168,42 @@ end;
 
 procedure TDateTimeManagerForm.EditYearChange(Sender: TObject);
 begin
-  UpDownYearClick(Sender, TUDBtnType(0));
+  UpDownYearClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.EditMonthChange(Sender: TObject);
 begin
-  UpDownMonthClick(Sender, TUDBtnType(0));
+  UpDownMonthClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.EditDayChange(Sender: TObject);
 begin
-  UpDownDayClick(Sender, TUDBtnType(0));
+  UpDownDayClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.EditHourChange(Sender: TObject);
 begin
-  UpDownHourClick(Sender, TUDBtnType(0));
+  UpDownHourClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.EditMinuteChange(Sender: TObject);
 begin
-  UpDownMinuteClick(Sender, TUDBtnType(0));
+  UpDownMinuteClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.EditSecondChange(Sender: TObject);
 begin
-  UpDownSecondClick(Sender, TUDBtnType(0));
+  UpDownSecondClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.EditSpeedFactorChange(Sender: TObject);
 begin
-  UpDownSpeedFactorClick(Sender, TUDBtnType(0));
+  UpDownSpeedFactorClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.EditNormalSpeedFactorChange(Sender: TObject);
 begin
-  UpDownNormalSpeedFactorClick(Sender, TUDBtnType(0));
+  UpDownNormalSpeedFactorClick(Sender, btNext);
 end;
 
 procedure TDateTimeManagerForm.ButtonOpenClick(Sender: TObject);

@@ -167,7 +167,7 @@ var
     Column: Integer;
     Occupant: TXGameObject;
   begin
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(True, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(True, ''){$ENDIF};
     if GameObject.Tag = Integer(FinalizedGridPosition) then Exit;
     Priority := GameObject.GetPriority;
     GameObject.Tag := Integer(FinalizedGridPosition);
@@ -289,7 +289,7 @@ begin
     gfWedge: DoWedgeFormation;
     gfStatic: ;
   else
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(False, ''){$ENDIF};
   end;
 
   ScratchObjects.Clear;
@@ -313,7 +313,7 @@ begin
     if CompactColumn > 0 then CompactRow := CompactRow + 1;
   end;
 
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(True, ''){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(True, ''){$ENDIF};
   CompactRow := 0;
   for Row := 0 to Height - 1 do
   begin
@@ -1065,7 +1065,7 @@ begin
         end;
       gfStatic: Result := Height;
     else
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(False, ''){$ENDIF};
     end;
 end;
 { @end $7C2238 }
@@ -1350,8 +1350,8 @@ begin
     J := (MaxX + MinX + 1 + ScratchObjects.Count) div 2 - 1;
     for K := 0 to ScratchObjects.Count - 1 do
     begin
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(J >= 0, ''){$ENDIF};
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(J < Columns, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(J >= 0, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(J < Columns, ''){$ENDIF};
       Cells[I, J] := TXGameObject(ScratchObjects[K]);
       Cells[I, J].Tag := Integer(SmallPoint(J, I));
       J := J - 1;
@@ -1400,8 +1400,8 @@ begin
     J := (MaxY + MinY + 1 + ScratchObjects.Count) div 2 - 1;
     for K := 0 to ScratchObjects.Count - 1 do
     begin
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(J >= 0, ''){$ENDIF};
-      {$IFNDEF FILE_LOG_ONLY}debug.Assert(J < Height, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(J >= 0, ''){$ENDIF};
+      {$IFNDEF UTILITY}debug.Assert(J < Height, ''){$ENDIF};
       Cells[J, I] := TXGameObject(ScratchObjects[K]);
       Cells[J, I].Tag := Integer(SmallPoint(I, J));
       J := J - 1;
@@ -1551,7 +1551,7 @@ end;
 function TXGameObjectsGrid.GetMaxUnbalanceHorizontal: Integer;
 begin
   if MaxUnbalanceHorizontal < 0 then GetMaxHoleHorizontal;
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(MaxUnbalanceHorizontal >= 0, ''){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(MaxUnbalanceHorizontal >= 0, ''){$ENDIF};
   Result := MaxUnbalanceHorizontal;
 end;
 { @end $7C2FBC }
@@ -1560,7 +1560,7 @@ end;
 function TXGameObjectsGrid.GetMaxUnbalanceVertical: Integer;
 begin
   if MaxUnbalanceVertical < 0 then GetMaxHoleVertical;
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(MaxUnbalanceVertical >= 0, ''){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(MaxUnbalanceVertical >= 0, ''){$ENDIF};
   Result := MaxUnbalanceVertical;
 end;
 { @end $7C2FE0 }
@@ -1579,8 +1579,8 @@ begin
           begin
             DestX := X - MinX;
             DestY := Y - MinY;
-            {$IFNDEF FILE_LOG_ONLY}debug.Assert(DestX >= 0, ''){$ENDIF};
-            {$IFNDEF FILE_LOG_ONLY}debug.Assert(DestY >= 0, ''){$ENDIF};
+            {$IFNDEF UTILITY}debug.Assert(DestX >= 0, ''){$ENDIF};
+            {$IFNDEF UTILITY}debug.Assert(DestY >= 0, ''){$ENDIF};
             Cells[DestY, DestX] := Cells[Y, X];
             Cells[Y, X] := nil;
             Cells[DestY, DestX].Tag := Integer(SmallPoint(DestX, DestY));

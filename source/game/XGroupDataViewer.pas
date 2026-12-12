@@ -540,7 +540,7 @@ var
   end;
 
 begin
-  if RCI.SkipWater then Exit;
+  if RCI.IgnoreMaterials then Exit;
   if Assigned(FOwner.FOnMeasureGround) then MeasureGround := FOwner.FOnMeasureGround
   else MeasureGround := FOwner.DefaultGetLineNode;
   FZoneCenters.Clear;
@@ -763,7 +763,7 @@ var
   Target: TXShaderTarget;
   Projection, ModelView: TMatrix;
 begin
-  if RCI.SkipWater or (RCI.DrawState = dsPrinting) then Exit;
+  if RCI.IgnoreMaterials or (RCI.DrawState = dsPrinting) then Exit;
   I := 0;
   while I < FTransientGroups.Count do
   begin
@@ -1113,7 +1113,7 @@ var
   PreserveDepth, PreserveTexture, PreserveLighting, PreserveFaceCulling: Boolean;
   I: Integer;
 begin
-  if not RCI.SkipWater and (Count <> 0) and (RCI.DrawState <> dsPrinting) then
+  if not RCI.IgnoreMaterials and (Count <> 0) and (RCI.DrawState <> dsPrinting) then
   begin
     PreserveDepth := stDepthTest in RCI.States.EnabledStates;
     PreserveTexture := stTexture2D in RCI.States.EnabledStates;

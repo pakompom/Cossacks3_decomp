@@ -91,7 +91,7 @@ var
   DepthWrite, DepthTest: Boolean;
   Left, Top, Right, Bottom, Scale: Single;
 begin
-  if RCI.SkipWater then
+  if RCI.IgnoreMaterials then
     Exit;
   Material.Apply(RCI);
   repeat

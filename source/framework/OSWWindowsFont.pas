@@ -29,7 +29,7 @@ type
 implementation
 
 {$IFDEF WINDOWS_FONT_GENERATOR}
-uses {$IFDEF LINUX}IntfGraphics,{$ELSE}SysUtils,{$ENDIF} Math, OSWGeometry, OSWGraphics, OSWUtils;
+uses {$IFDEF LINUX}IntfGraphics,{$ELSE}SysUtils,{$ENDIF} Math, OSWOpenGL, OSWGeometry, OSWGraphics, OSWUtils;
 
 constructor TOSWWindowsBitmapFont.Create(AOwner: TComponent);
 begin
@@ -88,6 +88,7 @@ var
     end
     else
     begin
+      { The editor explicitly adds zero padding to both dimensions here. }
       CellW := CellW + 0;
       CellH := CellH + 0;
       LastX := FBitmap.Width - CellW;
@@ -313,6 +314,8 @@ begin
     Sample.Canvas.Font.Color := clWhite;
     Sample.Canvas.Brush.Style := bsSolid;
     Sample.Canvas.Brush.Color := clBlack;
+    { Both passes start at zero in the editor and Linux builds, reading
+      the byte before the first AnsiString character on the first iteration. }
     for Index := 0 to Length(Characters) do
     begin
       Ch := Characters[Index];
@@ -365,8 +368,6 @@ begin
 end;
 
 procedure TOSWWindowsBitmapFont.EndGen;
-const
-  GL_TEXTURE_2D = $0DE1;
 var
   Bitmap32: TOSWBitmap32;
   Info: POSWCharInfo;

@@ -76,8 +76,8 @@ end;
 
 procedure TFormPFXThor.EditChange(Sender: TObject);
 begin
-  if Sender is TEdit then TEdit(Sender).Color := $00A4A0A0
-  else if Sender is TComboBox then TComboBox(Sender).Color := $00A4A0A0;
+  if Sender is TEdit then TEdit(Sender).Color := clMedGray
+  else if Sender is TComboBox then TComboBox(Sender).Color := clMedGray;
   if Sender = EditMaxPoints then
   begin
     FManager.MaxPoints := TXFrmTools.GetIntValue(EditMaxPoints, FManager.MaxPoints);

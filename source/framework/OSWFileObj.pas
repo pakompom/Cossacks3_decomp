@@ -53,7 +53,6 @@ uses OSWVectorTypes, OSWUtils, OSWOpenGL, OSWXOpenGL, OSWTexture, OSWMeshUtils;
 const
   BufSize = 10240;
   LineLen = 100;
-  GL_LINES = 1;
   GL_TRIANGLE_STRIP = 5;
   GL_POLYGON = 9;
 

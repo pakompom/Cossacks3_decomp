@@ -580,7 +580,7 @@ end;
 { @routine $74DA1C TXResource_SetTileBlockLibrary }
 procedure TXResource.SetTileBlockLibrary(Value: TXTileBlockLibrary);
 begin
-  FTileBlockLibrary.Assign(TXTileBlockLibrary(Value));
+  FTileBlockLibrary.Assign(Value);
 end;
 { @end $74DA1C }
 

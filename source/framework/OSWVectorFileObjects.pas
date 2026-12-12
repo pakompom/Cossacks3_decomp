@@ -482,7 +482,7 @@ type
     VertexBoneIDs: PVectorArray; // @offset $E8
     FLastFrame: Integer; // @offset $EC
     FLastBatchFrame: Integer; // @offset $F0
-    FLastSkipWater: Boolean; // @offset $F4
+    FLastIgnoreMaterials: Boolean; // @offset $F4
     CurrentFrame: Integer; // @offset $F8
     NextFrame: Integer; // @offset $FC
     FrameDelta: Single; // @offset $100
@@ -3503,12 +3503,12 @@ begin
          glEnableClientState($8074);
          glVertexPointer(3, $1406, 0, Vertices.Data);
       end else glDisableClientState($8074);
-      if not RCI.SkipWater then begin
+      if not RCI.IgnoreMaterials then begin
          if Normals.Count>0 then begin
             glEnableClientState($8075);
             glNormalPointer($1406, 0, Normals.Data);
          end else glDisableClientState($8075);
-         if (Colors.Count>0) and (not RCI.SkipWater) then begin
+         if (Colors.Count>0) and (not RCI.IgnoreMaterials) then begin
             glEnableClientState($8076);
             glColorPointer(4, $1406, 0, Colors.Data);
          end else glDisableClientState($8076);
@@ -3544,7 +3544,7 @@ begin
       if RCI.drawState <> dsPicking then
         FLastXOpenGLTexMapping:=xglGetBitwiseMapping;
    end else begin
-      if not RCI.SkipWater and not (RCI.drawState = dsPicking) then
+      if not RCI.IgnoreMaterials and not (RCI.drawState = dsPicking) then
          if TexCoords.Count>0 then begin
          currentMapping:=xglGetBitwiseMapping;
             if FLastXOpenGLTexMapping<>currentMapping then begin
@@ -3568,10 +3568,10 @@ begin
          glUnLockArraysEXT;
       if Vertices.Count>0 then
          glDisableClientState($8074);
-      if not RCI.SkipWater then begin
+      if not RCI.IgnoreMaterials then begin
          if Normals.Count>0 then
             glDisableClientState($8075);
-         if (Colors.Count>0) and (not RCI.SkipWater) then
+         if (Colors.Count>0) and (not RCI.IgnoreMaterials) then
             glDisableClientState($8076);
          if TexCoords.Count>0 then
             xglDisableClientState($8078);
@@ -3597,7 +3597,7 @@ end;
 { @routine $4FA768 TMeshObject_EnableLightMapArray }
 procedure TMeshObject.EnableLightMapArray(var RCI : TRenderContextInfo);
 begin
-   if GL_ARB_multitexture and (not RCI.SkipWater) then begin
+   if GL_ARB_multitexture and (not RCI.IgnoreMaterials) then begin
       if not FLightMapArrayEnabled then begin
          glActiveTextureARB($84C1);
          glEnable($DE1);
@@ -3825,7 +3825,7 @@ begin
     with TMorphableMeshObject(Items[0]) do
       if (Mode = momFaceGroups) and (FaceGroups.Count > 0) then
       begin
-        if RCI.SkipWater then
+        if RCI.IgnoreMaterials then
         begin
           VertexData := MorphTargets.GetMeshMorphTarget(Frame).Vertices.Data;
           VertexCount := MorphTargets.GetMeshMorphTarget(Frame).Vertices.Count;
@@ -4523,7 +4523,7 @@ begin
   SkinnedTangents := nil;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := False;
+  FLastIgnoreMaterials := False;
   RenderVertices := TAffineVectorList.Create;
   RenderNormals := TAffineVectorList.Create;
   RenderTexCoords := TAffineVectorList.Create;
@@ -4581,10 +4581,10 @@ end;
 procedure TSkinnedMeshObject.PrepareRender(var RCI: TRenderContextInfo;
   TangentSpace, TangentSpaceReady: Boolean);
 var
-  SavedSkipWater: Boolean;
+  SavedIgnoreMaterials: Boolean;
 begin
-  SavedSkipWater := RCI.SkipWater;
-  RCI.SkipWater := False;
+  SavedIgnoreMaterials := RCI.IgnoreMaterials;
+  RCI.IgnoreMaterials := False;
   FLastFrame := -1;
   if TangentSpaceReady then
     if TangentSpace then BuildListFrameGPUTangentSpace(0, RCI, True)
@@ -4593,7 +4593,7 @@ begin
   if TangentSpace then BuildListFrameTangentSpace(0, RCI)
   else BuildListFrame(0, RCI);
 
-  RCI.SkipWater := True;
+  RCI.IgnoreMaterials := True;
   FLastFrame := -1;
   if TangentSpaceReady then
     if TangentSpace then BuildListFrameGPUTangentSpace(0, RCI, True)
@@ -4601,7 +4601,7 @@ begin
   FLastFrame := -1;
   if TangentSpace then BuildListFrameTangentSpace(0, RCI)
   else BuildListFrame(0, RCI);
-  RCI.SkipWater := SavedSkipWater;
+  RCI.IgnoreMaterials := SavedIgnoreMaterials;
 end;
 { @end $4FBF94 }
 
@@ -4797,7 +4797,7 @@ begin
     end;
   end;
     VertexData := Vertices.Data;
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       NormalData := Normals.Data;
       for I := Vertices.Count - 1 downto 0 do begin
         DestVertex := @SkinnedVertices.Data^[I];
@@ -4844,7 +4844,7 @@ begin
   VertexData := SkinnedVertices.Data;
   NormalData := SkinnedNormals.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       DrawVertices := RenderVertices.Data;
       DrawNormals := RenderNormals.Data;
       DrawTexCoords := RenderTexCoords.Data;
@@ -4874,7 +4874,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -4941,7 +4941,7 @@ begin
     end;
   end;
   VertexData := Vertices.Data;
-  if not RCI.SkipWater then begin
+  if not RCI.IgnoreMaterials then begin
     NormalData := Normals.Data;
     BinormalData := Binormals.Data;
     TangentData := Tangents.Data;
@@ -5006,7 +5006,7 @@ begin
   BinormalData := SkinnedBinormals.Data;
   TangentData := SkinnedTangents.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       DrawVertices := RenderVertices.Data;
       DrawNormals := RenderNormals.Data;
       DrawTexCoords := RenderTexCoords.Data;
@@ -5052,7 +5052,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -5092,7 +5092,7 @@ begin
   if ShaderMatricesLocation = -1 then Exit;
   glUniformMatrix4fvARB(ShaderMatricesLocation, BoneFrames.Count, False, @BoneMatrices^[0][0][0]);
   if FUseDisplayLists then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       if not Assigned(ShaderDrawList) or (ShaderDrawList.Handle = 0) then begin
         if not Assigned(ShaderDrawList) then ShaderDrawList := TOSWListHandle.Create;
         ShaderDrawList.AllocateHandle;
@@ -5101,7 +5101,7 @@ begin
         glCallList(ShaderDrawList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -5115,7 +5115,7 @@ begin
         glCallList(ShaderShadowList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -5219,7 +5219,7 @@ begin
   DrawNormals := RenderNormals.Data;
   DrawTexCoords := RenderTexCoords.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       glEnableClientState($8074);
       glVertexPointer(3, $1406, 0, DrawVertices);
       glEnableClientState($8075);
@@ -5267,7 +5267,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -5306,7 +5306,7 @@ begin
   if FUseDisplayLists then glEndList;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
   vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
 end;
@@ -5332,7 +5332,7 @@ begin
   if ShaderMatricesLocation = -1 then Exit;
   glUniformMatrix4fvARB(ShaderMatricesLocation, BoneFrames.Count, False, @BoneMatrices^[0][0][0]);
   if FUseDisplayLists then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       if not Assigned(ShaderTangentList) or (ShaderTangentList.Handle = 0) then begin
         if not Assigned(ShaderTangentList) then ShaderTangentList := TOSWListHandle.Create;
         ShaderTangentList.AllocateHandle;
@@ -5341,7 +5341,7 @@ begin
         glCallList(ShaderTangentList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -5355,7 +5355,7 @@ begin
         glCallList(ShaderShadowList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -5487,7 +5487,7 @@ begin
   DrawTangents := RenderTangents.Data;
   DrawTexCoords := RenderTexCoords.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       glEnableClientState($8074);
       glVertexPointer(3, $1406, 0, DrawVertices);
       glEnableClientState($8075);
@@ -5546,7 +5546,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -5587,7 +5587,7 @@ begin
   if FUseDisplayLists then glEndList;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
   vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
 end;
@@ -5614,8 +5614,8 @@ begin
     SkinnedNormals.SetCount(Normals.Count);
     FLastBatchFrame := -1;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
-  if not RCI.SkipWater then
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
+  if not RCI.IgnoreMaterials then
   begin
     for I := Vertices.Count - 1 downto 0 do
     begin
@@ -5672,7 +5672,7 @@ begin
   else NormalMap := VertexMap;
   if Group.TexCoordIndices.Count > 0 then TexMap := Group.TexCoordIndices.Data
   else TexMap := VertexMap;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     for I := 0 to Group.VertexIndices.Count - 1 do
     begin
@@ -5693,7 +5693,7 @@ begin
   end;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesLerpCount := vSkinnedMeshesLerpCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -5720,8 +5720,8 @@ begin
     SkinnedNormals.SetCount(Normals.Count);
     FLastBatchFrame := -1;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
-  if not RCI.SkipWater then
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
+  if not RCI.IgnoreMaterials then
   begin
     for I := Vertices.Count - 1 downto 0 do
     begin
@@ -5778,7 +5778,7 @@ begin
   else NormalMap := VertexMap;
   if Group.TexCoordIndices.Count > 0 then TexMap := Group.TexCoordIndices.Data
   else TexMap := VertexMap;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     for I := 0 to Group.VertexIndices.Count - 1 do
     begin
@@ -5798,7 +5798,7 @@ begin
   end;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesLerpCount := vSkinnedMeshesLerpCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -5842,10 +5842,10 @@ begin
         DrawTexCoords^[I] := TexCoordData^[TexCoordMap^[I]];
     end;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
   if FLastFrame <> Frame then begin
     VertexData := Vertices.Data;
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       NormalData := Normals.Data;
       for I := Vertices.Count - 1 downto 0 do begin
         DestVertex := @SkinnedVertices.Data^[I];
@@ -5893,7 +5893,7 @@ begin
   VertexData := SkinnedVertices.Data;
   NormalData := SkinnedNormals.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       DrawVertices := RenderVertices.Data;
       DrawNormals := RenderNormals.Data;
       DrawTexCoords := RenderTexCoords.Data;
@@ -5924,7 +5924,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -5937,7 +5937,7 @@ begin
   end;
   FLastFrame := Frame;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesCount := vSkinnedMeshesCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -5994,10 +5994,10 @@ begin
       RenderTangents.SetCount(Group.VertexIndices.Count);
     end;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
   if FLastFrame <> Frame then begin
   VertexData := Vertices.Data;
-  if not RCI.SkipWater then begin
+  if not RCI.IgnoreMaterials then begin
     NormalData := Normals.Data;
     BinormalData := Binormals.Data;
     TangentData := Tangents.Data;
@@ -6065,7 +6065,7 @@ begin
   BinormalData := SkinnedBinormals.Data;
   TangentData := SkinnedTangents.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       DrawVertices := RenderVertices.Data;
       DrawNormals := RenderNormals.Data;
       DrawTexCoords := RenderTexCoords.Data;
@@ -6112,7 +6112,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -6127,7 +6127,7 @@ begin
   end;
   FLastFrame := Frame;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesCount := vSkinnedMeshesCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -6174,7 +6174,7 @@ begin
     end;
   end;
     VertexData := Vertices.Data;
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       NormalData := Normals.Data;
       for I := Vertices.Count - 1 downto 0 do begin
         DestVertex := @SkinnedVertices.Data^[I];
@@ -6221,7 +6221,7 @@ begin
   VertexData := SkinnedVertices.Data;
   NormalData := SkinnedNormals.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       DrawVertices := RenderVertices.Data;
       DrawNormals := RenderNormals.Data;
       DrawTexCoords := RenderTexCoords.Data;
@@ -6251,7 +6251,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -6322,7 +6322,7 @@ begin
     end;
   end;
   VertexData := Vertices.Data;
-  if not RCI.SkipWater then begin
+  if not RCI.IgnoreMaterials then begin
     NormalData := Normals.Data;
     BinormalData := Binormals.Data;
     TangentData := Tangents.Data;
@@ -6387,7 +6387,7 @@ begin
   BinormalData := SkinnedBinormals.Data;
   TangentData := SkinnedTangents.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       DrawVertices := RenderVertices.Data;
       DrawNormals := RenderNormals.Data;
       DrawTexCoords := RenderTexCoords.Data;
@@ -6433,7 +6433,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -6472,7 +6472,7 @@ begin
     else if ShaderMatricesLocation < 0 then
       ShaderMatricesLocation := TOSWShader(RCI.States.AppliedShader).GetUniformLocation(ShaderMatricesName);
     if ShaderMatricesLocation = -1 then Exit;
-    if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
+    if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
     if not Assigned(BoneMatrices) then
       BoneMatrices := AllocMem(BoneFrames.Count * SizeOf(TMatrix));
     if FLastFrame <> Frame then
@@ -6486,7 +6486,7 @@ begin
       BoneMatrices^[I] := BoneFrames[I].LocalMatrixList^[Frame];
   end;
   if FUseDisplayLists then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       if not Assigned(ShaderDrawList) or (ShaderDrawList.Handle = 0) then begin
         if not Assigned(ShaderDrawList) then ShaderDrawList := TOSWListHandle.Create;
         ShaderDrawList.AllocateHandle;
@@ -6495,7 +6495,7 @@ begin
         glCallList(ShaderDrawList.Handle);
         FLastFrame := Frame;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesCount := vGPUSkinnedMeshesCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -6509,7 +6509,7 @@ begin
         glCallList(ShaderShadowList.Handle);
         FLastFrame := Frame;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesCount := vGPUSkinnedMeshesCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -6613,7 +6613,7 @@ begin
   DrawNormals := RenderNormals.Data;
   DrawTexCoords := RenderTexCoords.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       glEnableClientState($8074);
       glVertexPointer(3, $1406, 0, DrawVertices);
       glEnableClientState($8075);
@@ -6661,7 +6661,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -6700,7 +6700,7 @@ begin
   if FUseDisplayLists then glEndList;
   FLastFrame := Frame;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vGPUSkinnedMeshesCount := vGPUSkinnedMeshesCount + 1;
   vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
 end;
@@ -6725,7 +6725,7 @@ begin
     else if ShaderMatricesLocation < 0 then
       ShaderMatricesLocation := TOSWShader(RCI.States.AppliedShader).GetUniformLocation(ShaderMatricesName);
     if ShaderMatricesLocation = -1 then Exit;
-    if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
+    if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
     if not Assigned(BoneMatrices) then
       BoneMatrices := AllocMem(BoneFrames.Count * SizeOf(TMatrix));
     if FLastFrame <> Frame then
@@ -6739,7 +6739,7 @@ begin
       BoneMatrices^[I] := BoneFrames[I].LocalMatrixList^[Frame];
   end;
   if FUseDisplayLists then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       if not Assigned(ShaderTangentList) or (ShaderTangentList.Handle = 0) then begin
         if not Assigned(ShaderTangentList) then ShaderTangentList := TOSWListHandle.Create;
         ShaderTangentList.AllocateHandle;
@@ -6748,7 +6748,7 @@ begin
         glCallList(ShaderTangentList.Handle);
         FLastFrame := Frame;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesCount := vGPUSkinnedMeshesCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -6762,7 +6762,7 @@ begin
         glCallList(ShaderShadowList.Handle);
         FLastFrame := Frame;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesCount := vGPUSkinnedMeshesCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -6894,7 +6894,7 @@ begin
   DrawTangents := RenderTangents.Data;
   DrawTexCoords := RenderTexCoords.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       glEnableClientState($8074);
       glVertexPointer(3, $1406, 0, DrawVertices);
       glEnableClientState($8075);
@@ -6953,7 +6953,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -6994,7 +6994,7 @@ begin
   if FUseDisplayLists then glEndList;
   FLastFrame := Frame;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vGPUSkinnedMeshesCount := vGPUSkinnedMeshesCount + 1;
   vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
 end;
@@ -7024,7 +7024,7 @@ begin
     BoneFrames.InterpolatedMatrixQ(BoneMatrices^[I], I, FirstFrame, LastFrame, Delta);
   glUniformMatrix4fvARB(ShaderMatricesLocation, BoneFrames.Count, False, @BoneMatrices^[0][0][0]);
   if FUseDisplayLists then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       if not Assigned(ShaderDrawList) or (ShaderDrawList.Handle = 0) then begin
         if not Assigned(ShaderDrawList) then ShaderDrawList := TOSWListHandle.Create;
         ShaderDrawList.AllocateHandle;
@@ -7033,7 +7033,7 @@ begin
         glCallList(ShaderDrawList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -7047,7 +7047,7 @@ begin
         glCallList(ShaderShadowList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -7151,7 +7151,7 @@ begin
   DrawNormals := RenderNormals.Data;
   DrawTexCoords := RenderTexCoords.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       glEnableClientState($8074);
       glVertexPointer(3, $1406, 0, DrawVertices);
       glEnableClientState($8075);
@@ -7199,7 +7199,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -7238,7 +7238,7 @@ begin
   if FUseDisplayLists then glEndList;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
   vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
 end;
@@ -7268,7 +7268,7 @@ begin
     BoneFrames.InterpolatedMatrixQ(BoneMatrices^[I], I, FirstFrame, LastFrame, Delta);
   glUniformMatrix4fvARB(ShaderMatricesLocation, BoneFrames.Count, False, @BoneMatrices^[0][0][0]);
   if FUseDisplayLists then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       if not Assigned(ShaderTangentList) or (ShaderTangentList.Handle = 0) then begin
         if not Assigned(ShaderTangentList) then ShaderTangentList := TOSWListHandle.Create;
         ShaderTangentList.AllocateHandle;
@@ -7277,7 +7277,7 @@ begin
         glCallList(ShaderTangentList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -7291,7 +7291,7 @@ begin
         glCallList(ShaderShadowList.Handle);
         FLastFrame := -1;
         FLastBatchFrame := -1;
-        FLastSkipWater := RCI.SkipWater;
+        FLastIgnoreMaterials := RCI.IgnoreMaterials;
         vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
         vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
         Exit;
@@ -7423,7 +7423,7 @@ begin
   DrawTangents := RenderTangents.Data;
   DrawTexCoords := RenderTexCoords.Data;
   if FUseVertexArrays then begin
-    if not RCI.SkipWater then begin
+    if not RCI.IgnoreMaterials then begin
       glEnableClientState($8074);
       glVertexPointer(3, $1406, 0, DrawVertices);
       glEnableClientState($8075);
@@ -7482,7 +7482,7 @@ begin
     end;
   end else begin
     glBegin(4);
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
       for I := 0 to Group.VertexIndices.Count - 1 do begin
         glNormal3fv(@NormalData^[NormalMap^[I]]);
         xglTexCoord2fv(@TexCoordData^[TexCoordMap^[I]]);
@@ -7523,7 +7523,7 @@ begin
   if FUseDisplayLists then glEndList;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vGPUSkinnedMeshesLerpCount := vGPUSkinnedMeshesLerpCount + 1;
   vGPUBonesCount := vGPUBonesCount + BoneFrames.Count;
 end;
@@ -7551,10 +7551,10 @@ begin
     SkinnedNormals.SetCount(Normals.Count);
     FLastBatchFrame := -1;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
   if FLastBatchFrame <> Frame then
   begin
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       for I := Vertices.Count - 1 downto 0 do
       begin
@@ -7614,7 +7614,7 @@ begin
   else NormalMap := VertexMap;
   if Group.TexCoordIndices.Count > 0 then TexMap := Group.TexCoordIndices.Data
   else TexMap := VertexMap;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     for I := 0 to Group.VertexIndices.Count - 1 do
     begin
@@ -7635,7 +7635,7 @@ begin
   end;
   FLastFrame := -1;
   FLastBatchFrame := Frame;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesCount := vSkinnedMeshesCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -7665,10 +7665,10 @@ begin
     SkinnedNormals.SetCount(Normals.Count);
     FLastBatchFrame := -1;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
   if FLastBatchFrame <> Frame then
   begin
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       for I := Vertices.Count - 1 downto 0 do
       begin
@@ -7728,7 +7728,7 @@ begin
   else NormalMap := VertexMap;
   if Group.TexCoordIndices.Count > 0 then TexMap := Group.TexCoordIndices.Data
   else TexMap := VertexMap;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     for I := 0 to Group.VertexIndices.Count - 1 do
     begin
@@ -7748,7 +7748,7 @@ begin
   end;
   FLastFrame := -1;
   FLastBatchFrame := Frame;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesCount := vSkinnedMeshesCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -7778,8 +7778,8 @@ begin
     SkinnedNormals.SetCount(Normals.Count);
     FLastBatchFrame := -1;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
-  if not RCI.SkipWater then
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
+  if not RCI.IgnoreMaterials then
   begin
     for I := Vertices.Count - 1 downto 0 do
     begin
@@ -7836,7 +7836,7 @@ begin
   else NormalMap := VertexMap;
   if Group.TexCoordIndices.Count > 0 then TexMap := Group.TexCoordIndices.Data
   else TexMap := VertexMap;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     for I := 0 to Group.VertexIndices.Count - 1 do
     begin
@@ -7857,7 +7857,7 @@ begin
   end;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesLerpCount := vSkinnedMeshesLerpCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -7888,8 +7888,8 @@ begin
     SkinnedNormals.SetCount(Normals.Count);
     FLastBatchFrame := -1;
   end;
-  if FLastSkipWater <> RCI.SkipWater then FLastFrame := -1;
-  if not RCI.SkipWater then
+  if FLastIgnoreMaterials <> RCI.IgnoreMaterials then FLastFrame := -1;
+  if not RCI.IgnoreMaterials then
   begin
     for I := Vertices.Count - 1 downto 0 do
     begin
@@ -7948,7 +7948,7 @@ begin
   IndexList := Group.TexCoordIndices;
   if IndexList.Count > 0 then TexMap := IndexList.Data
   else TexMap := VertexMap;
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     for I := 0 to Group.VertexIndices.Count - 1 do
     begin
@@ -7968,7 +7968,7 @@ begin
   end;
   FLastFrame := -1;
   FLastBatchFrame := -1;
-  FLastSkipWater := RCI.SkipWater;
+  FLastIgnoreMaterials := RCI.IgnoreMaterials;
   vSkinnedMeshesLerpCount := vSkinnedMeshesLerpCount + 1;
   vBonesCount := vBonesCount + BoneFrames.Count;
 end;
@@ -8478,7 +8478,7 @@ procedure TFaceGroup.AttachOrDetachLightmap(var RCI: TRenderContextInfo);
 var
   Material: TOSWLibMaterial;
 begin
-  if GL_ARB_multitexture and not RCI.SkipWater then
+  if GL_ARB_multitexture and not RCI.IgnoreMaterials then
     if Assigned(RCI.LightmapLibrary) then
         if Owner.OwnerMesh.FLastLightMapIndex <> LightMapIndex then
         begin
@@ -10334,7 +10334,7 @@ begin
       mnoDefault: ;
       mnoInvert: RCI.States.InvertGLFrontFace;
     end;
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       if UseMeshMaterials and Assigned(MaterialLibrary) then
       begin

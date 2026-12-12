@@ -1041,7 +1041,7 @@ var
 begin
   if FUseCustomMaterial then DrawMaterial := FCustomMaterial
   else DrawMaterial := Material;
-  if RCI.SkipWater or (not DrawMaterial.GetTexture.IsHandleAllocated and not FUseCustomMaterial) then Exit;
+  if RCI.IgnoreMaterials or (not DrawMaterial.GetTexture.IsHandleAllocated and not FUseCustomMaterial) then Exit;
   DepthTest := stDepthTest in RCI.States.EnabledStates;
   DepthWrite := RCI.States.DepthWriteMask;
   RCI.States.Disable(stDepthTest);
@@ -1103,7 +1103,7 @@ end;
 { @routine $774CEC TXMiniMap_DoAdvRender }
 procedure TXMiniMap.DoAdvRender(var RCI: TRenderContextInfo);
 begin
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     glMatrixMode($1700);
     glPushMatrix;

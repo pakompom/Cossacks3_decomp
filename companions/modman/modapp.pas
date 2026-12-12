@@ -563,7 +563,7 @@ begin
       weOnCreateItemResult: RefreshMods;
       weOnSubmitItemUpdateResult: RefreshMods;
       weOnGetItemUpdateProgress:
-        if Byte(SteamCallbacksManager.UpdateStatus) = 0 then RefreshMods
+        if EItemUpdateStatus(SteamCallbacksManager.UpdateStatus) = k_EItemUpdateStatusInvalid then RefreshMods
         else if (SteamCallbacksManager.UpdateHandle > 0) and (SteamCallbacksManager.UploadItem <> nil) and
           (SteamCallbacksManager.UpdateBytesTotal > 0) then
         begin

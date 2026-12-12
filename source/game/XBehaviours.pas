@@ -5043,9 +5043,7 @@ begin
   begin
     Direction := YVector;
     Position := AffineVectorMake(GameObject.GetAbsolutePosition);
-    { The owner qualifier keeps the index and receiver as separate track reads in Delphi 7. }
-    Waypoint := GameObject.FMoveData.GetPointsInfo(
-      TXGameObject(GameObject).FMoveData.FCurrentIndex).Position;
+    Waypoint := GameObject.FMoveData.GetPointsInfo(GameObject.FMoveData.FCurrentIndex).Position;
     Axis := AffineVectorMake(GameObject.GetAbsoluteUp);
     ToTarget := VectorSubtract(Position, Waypoint);
     NormalizeVector(ToTarget);

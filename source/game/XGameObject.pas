@@ -739,7 +739,7 @@ begin
   Light := TXShadowMap(SceneParent.FParent).LightShader;
   UseShader := Light.Enabled and Light.GetGLSLSupport;
   Distance2 := VectorDistance2(RCI.CameraPosition, AbsolutePositionAsAddress^);
-  if (FarPool <> nil) and not RCI.SkipWater and (Distance2 >= FarPool.MinDist2) then
+  if (FarPool <> nil) and not RCI.IgnoreMaterials and (Distance2 >= FarPool.MinDist2) then
   begin
     if UseShader then
     begin
@@ -750,11 +750,11 @@ begin
       VectorSubtract(RCI.CameraPosition, AbsolutePositionAsAddress^), FScale.MaxXYZ);
     if UseShader then RCI.States.UnApplyShader(Light, @RCI);
   end
-  else if (NearPool <> nil) and ((not RCI.SkipWater and (Distance2 >= NearPool.MinDist2)) or
-          (RCI.SkipWater and (Distance2 >= NearPool.MinDistIM2))) then
+  else if (NearPool <> nil) and ((not RCI.IgnoreMaterials and (Distance2 >= NearPool.MinDist2)) or
+          (RCI.IgnoreMaterials and (Distance2 >= NearPool.MinDistIM2))) then
   begin
-    if (not RCI.SkipWater and (Distance2 < NearPool.MaxDist2)) or
-       (RCI.SkipWater and (Distance2 < NearPool.MaxDistIM2)) then
+    if (not RCI.IgnoreMaterials and (Distance2 < NearPool.MaxDist2)) or
+       (RCI.IgnoreMaterials and (Distance2 < NearPool.MaxDistIM2)) then
     begin
       if UseShader then
       begin
@@ -766,7 +766,7 @@ begin
       TXLODActor(NearPool.Mesh).BeginPoolRenderDrawArrays(RCI, 1);
       with FActor do
       begin
-        if not RCI.SkipWater then
+        if not RCI.IgnoreMaterials then
         begin
           FMasterObject.SqrDistanceToCamera := Distance2;
           FPreviousLOD := FMasterObject.GetActor(FLOD).GetLODIndexMeshPoolByDistance(Distance2);
@@ -803,11 +803,11 @@ begin
   end
   else if ShaderPool <> nil then
   begin
-    if not RCI.SkipWater then LOD := ShaderPool.GetShaderLODByDist(Distance2)
+    if not RCI.IgnoreMaterials then LOD := ShaderPool.GetShaderLODByDist(Distance2)
     else LOD := ShaderPool.GetShaderLODByDistIM(Distance2);
     if LOD <> nil then
     begin
-      if RCI.SkipWater then
+      if RCI.IgnoreMaterials then
       begin
         if LOD.NoRenderInIMMode then Shader := nil
         else
@@ -836,7 +836,7 @@ begin
       end;
       RCI.CurrentLibMaterial := ShaderPool.LibMaterial;
       if RCI.CurrentLibMaterial <> nil then
-        if RCI.SkipWater then
+        if RCI.IgnoreMaterials then
         begin
           if (TOSWLibMaterial(RCI.CurrentLibMaterial).Material.BlendingMode = bmAlphaTest50) or
              (TOSWLibMaterial(RCI.CurrentLibMaterial).Material.BlendingMode = bmAlphaTest100) then
@@ -950,7 +950,7 @@ begin
   if (FRenderPool <> nil) or (FShaderRenderPool <> nil) then
   begin
     DistanceSquared := VectorDistance2(RCI.CameraPosition, AbsolutePositionAsAddress^);
-    if RCI.SkipWater then
+    if RCI.IgnoreMaterials then
     begin
       if (FRenderPool <> nil) and (DistanceSquared >= FRenderPool.MinDistIM2) then
       begin
@@ -1000,7 +1000,7 @@ begin
           if Effects.RequestPreEffects(Scene.CurrentBuffer, RCI) then
           begin
             RenderIndex := Child.RequestRenderChild(RCI);
-            {$IFNDEF FILE_LOG_ONLY}
+            {$IFNDEF UTILITY}
             if (RenderIndex <> -1) and RenderChildren then
               Child.RequestRenderChildren(RCI);
             {$ENDIF}
@@ -1009,7 +1009,7 @@ begin
         else
         begin
           RenderIndex := Child.RequestRenderChild(RCI);
-          {$IFNDEF FILE_LOG_ONLY}
+          {$IFNDEF UTILITY}
           if (RenderIndex <> -1) and RenderChildren then
             Child.RequestRenderChildren(RCI);
           {$ENDIF}
@@ -1061,7 +1061,7 @@ var
 begin
   with FActor do
   begin
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       FMasterObject.SqrDistanceToCamera := Distance2;
       FPreviousLOD := FMasterObject.GetActor(FLOD).GetLODIndexMeshPoolByDistance(Distance2);
@@ -1095,7 +1095,7 @@ begin
   if FActive and (Distance2 < FActor.FMasterObject.MeshChildPoolMaxDist2) and (FActor.FMasterObject.MeshChildPooled <> poNone) then
   begin
     Material := GetLibMaterial;
-    if not RCI.SkipWater then
+    if not RCI.IgnoreMaterials then
     begin
       for I := 1 to GetCount - 1 do
       begin

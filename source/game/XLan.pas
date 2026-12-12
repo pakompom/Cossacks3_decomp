@@ -697,7 +697,7 @@ begin
   PreviousMode := FMode;
   if PreviousMode <> lmNone then
   begin
-    {$IFNDEF FILE_LOG_ONLY}debug.Info('TXLan.Terminate'){$ENDIF};
+    {$IFNDEF UTILITY}debug.Info('TXLan.Terminate'){$ENDIF};
     Writer := nil;
     FMode := lmNone;
     try
@@ -867,7 +867,7 @@ procedure TXLan.PublicSrvEnter(const Host: AnsiString; Port: Integer);
 begin
   ShutDown(0);
   SetLanPort(Port);
-  {$IFNDEF FILE_LOG_ONLY}debug.Assert(FPublicServer = nil, ''){$ENDIF};
+  {$IFNDEF UTILITY}debug.Assert(FPublicServer = nil, ''){$ENDIF};
   FPublicServer := TXLanPublicServer.Create;
   FPublicServerSocket.Host := Host;
   DoBeforeOpenConnection;
@@ -883,7 +883,7 @@ begin
   begin
     TerminateGame(0);
     DoLanOnCommand(leShutdown);
-    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FPublicServer <> nil, ''){$ENDIF};
+    {$IFNDEF UTILITY}debug.Assert(FPublicServer <> nil, ''){$ENDIF};
     FPublicServer.Free;
     FPublicServer := nil;
     FPublicServerSocket.{$IFDEF LINUX}Disconnect{$ELSE}Close{$ENDIF};
@@ -1907,7 +1907,7 @@ begin
       for I := Value - 1 downto 0 do
       begin
         Packet.ReadInteger(Value);
-        {$IFNDEF FILE_LOG_ONLY}debug.Assert(FMyClientInfo.ID <> Value, ''){$ENDIF};
+        {$IFNDEF UTILITY}debug.Assert(FMyClientInfo.ID <> Value, ''){$ENDIF};
         Sender := GetClientInfoByID(Value);
         if Sender = nil then
         begin
@@ -2734,7 +2734,7 @@ begin
     Value := Ord(Option);
     Result := setsockopt(FPublicServerSocket.Socket.SocketHandle, IPPROTO_TCP,
       TCP_NODELAY, PAnsiChar(@Value), SizeOf(Value));
-    {$IFNDEF FILE_LOG_ONLY}if Result < 0 then eLog(Format('setsockopt TCP_NODELAY error: %d', [Result])){$ENDIF};
+    {$IFNDEF UTILITY}if Result < 0 then eLog(Format('setsockopt TCP_NODELAY error: %d', [Result])){$ENDIF};
   end
   else Result := -1;
 end;

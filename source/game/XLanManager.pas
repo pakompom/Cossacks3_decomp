@@ -134,7 +134,7 @@ end;
 { @routine $736BE4 TXLanManager_DoLanFramePackage }
 procedure TXLanManager.DoLanFramePackage(Packet: TXPackageWriter);
 begin
-  FreePackage(TXPackageWriter(Packet));
+  FreePackage(Packet);
 end;
 { @end $736BE4 }
 

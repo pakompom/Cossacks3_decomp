@@ -1142,7 +1142,7 @@ procedure TXShadowMap.DoRenderDepthTexture(var RCI: TRenderContextInfo);
 var
   DrawBuffers: array[0..1] of Cardinal;
   SavedFactor, SavedUnits: Single;
-  SavedSkipWater, SavedCullFace, SavedLighting, SavedPolygonOffsetFill: Boolean;
+  SavedIgnoreMaterials, SavedCullFace, SavedLighting, SavedPolygonOffsetFill: Boolean;
 begin
   glGetFloatv(GLProjectionMatrix, @FProjection);
   glGetFloatv(GLModelViewMatrix, @FModelView);
@@ -1195,8 +1195,8 @@ begin
   RCI.States.Enable(stPolygonOffsetFill);
   glColorMask(False, False, False, False);
   if FFramebufferSupported then glClear(GLDepthBufferBit);
-  SavedSkipWater := RCI.SkipWater;
-  RCI.SkipWater := True;
+  SavedIgnoreMaterials := RCI.IgnoreMaterials;
+  RCI.IgnoreMaterials := True;
   FSpacePartition.DoRender(RCI, True, True);
   if LightShader.Enabled and LightShader.GetGLSLSupport then
   begin
@@ -1206,7 +1206,7 @@ begin
   FTerrain.DoRender(RCI, True, True);
   if LightShader.Enabled and LightShader.GetGLSLSupport then
     RCI.States.UnApplyShader(LightShader, @RCI);
-  RCI.SkipWater := SavedSkipWater;
+  RCI.IgnoreMaterials := SavedIgnoreMaterials;
   if not FFramebufferSupported then
   begin
     glActiveTextureARB(GLTextureUnit3);

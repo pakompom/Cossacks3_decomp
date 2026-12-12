@@ -362,7 +362,7 @@ var
 begin
   if Value <> FMaterialLibraries then
   begin
-    FMaterialLibraries := TXMaterialLibraryInterfaceCollection(Value);
+    FMaterialLibraries := Value;
     for I := 0 to Count - 1 do
       GetLibItems(I).SetMaterialLibraryInterfaceName(GetLibItems(I).FMaterialLibraryInterfaceName);
   end;

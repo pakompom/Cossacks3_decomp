@@ -1485,7 +1485,7 @@ var
   Provider: TXWaterManager;
 begin
   Provider := GetWaterManager;
-  if (not RCI.SkipWater) and Assigned(Provider) then
+  if (not RCI.IgnoreMaterials) and Assigned(Provider) then
   begin
     X := Provider.GetCurrentWaterWidth * 0.5 + FPosition.FCoords[0] - 0.5;
     Z := Provider.GetCurrentWaterHeight * 0.5 + FPosition.FCoords[2] - 0.5;

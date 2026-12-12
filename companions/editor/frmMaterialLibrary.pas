@@ -110,7 +110,7 @@ var
 implementation
 
 uses Windows, SysUtils, OSWTexture, XProject, XGameObject, XPicked, frmTools, FVectorEditor, Graphics,
-  OSWGraphics, frmImageSize, frmTexturesLibrary, FMaterialEditorForm;
+  OSWGraphics, OSWOpenGL, frmImageSize, frmTexturesLibrary, FMaterialEditorForm;
 
 {$R *.dfm}
 
@@ -697,7 +697,7 @@ var
 begin
   if (FLibrary <> nil) and (ListBoxFrmMaterialLibraryMaterials.ItemIndex >= 0) then
   begin
-    Pixels := FLibrary.GetMaterialLib(ListBoxFrmMaterialLibraryMaterials.ItemIndex).Material.Texture.Image.GetBitmap32($0DE1);
+    Pixels := FLibrary.GetMaterialLib(ListBoxFrmMaterialLibraryMaterials.ItemIndex).Material.Texture.Image.GetBitmap32(GL_TEXTURE_2D);
     if Pixels <> nil then
     begin
       Bitmap := nil;

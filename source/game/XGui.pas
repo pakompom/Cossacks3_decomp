@@ -2882,7 +2882,7 @@ begin
     FControl.DoProgressGUI;
     FControl.FProgressDeltaTime := System.Frac(FControl.FProgressDeltaTime);
   except
-    {$IFNDEF FILE_LOG_ONLY}eLog('OnException: ProgressGUI'){$ENDIF};
+    {$IFNDEF UTILITY}eLog('OnException: ProgressGUI'){$ENDIF};
     if FControl.Scene <> nil then FControl.Scene.UnlockUpdating;
   end;
 end;
@@ -2894,7 +2894,7 @@ begin
   try
     if TOSWKeyboard.UpdateKeysUpState then FControl.ProgressShortcuts;
   except
-    {$IFNDEF FILE_LOG_ONLY}eLog('OnException: ProgressKey'){$ENDIF};
+    {$IFNDEF UTILITY}eLog('OnException: ProgressKey'){$ENDIF};
     if FControl.Scene <> nil then FControl.Scene.UnlockUpdating;
   end;
 end;

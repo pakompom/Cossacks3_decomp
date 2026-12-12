@@ -292,7 +292,7 @@ var
   DepthTest, Blending, Texture2D, AlphaTest, Lighting: Boolean;
   SavedColor: TVector;
 begin
-  if not RCI.SkipWater then
+  if not RCI.IgnoreMaterials then
   begin
     if (stagDynamicUniforms in RCI.States.ShaderOptions) and (RCI.States.AppliedShader <> nil) and
       (TXLightShader(RCI.States.AppliedShader).ActiveShader <> nil) then
@@ -349,7 +349,7 @@ var
   Z, X: Integer;
 begin
   VertexCount := 0;
-  if Assigned(HeightField) and not RCI.SkipWater then
+  if Assigned(HeightField) and not RCI.IgnoreMaterials then
   begin
     if ScaleFactor[0] <> 0 then ScaledWidth := Width * ScaleFactor[0]
     else ScaledWidth := Width;

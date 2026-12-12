@@ -46,7 +46,7 @@ type
     AmbientColor: TVector; // @offset $F0
     FaceCulling: Boolean; // @offset $100
     ProxySubObject: Boolean; // @offset $101
-    SkipWater: Boolean; // @offset $102
+    IgnoreMaterials: Boolean; // @offset $102
     IgnoreBlendingRequests: Boolean; // @offset $103
     Amalgamating: Boolean; // @offset $104
     RenderingDeferredObjects: Boolean; // @offset $105
@@ -1823,7 +1823,7 @@ end;
 { @routine $4EA108 TOSWTextureImage_NativeTextureTarget }
 class function TOSWTextureImage.NativeTextureTarget: Cardinal;
 begin
-  Result := $0DE1;
+  Result := GL_TEXTURE_2D;
 end;
 { @end $4EA108 }
 
@@ -1957,7 +1957,7 @@ end;
 { @routine $4EA2E8 TOSWRefTextureImage_NativeTextureTarget }
 class function TOSWRefTextureImage.NativeTextureTarget: Cardinal;
 begin
-  Result := $0DE1;
+  Result := GL_TEXTURE_2D;
 end;
 { @end $4EA2E8 }
 
@@ -3828,10 +3828,10 @@ var
 begin
   if not FDisabled then
   begin
-    if FImage.NativeTextureTarget = $0DE1 then
+    if FImage.NativeTextureTarget = GL_TEXTURE_2D then
     begin
       RCI.States.SetGLState(stTexture2D);
-      RCI.States.SetGLCurrentTexture(0, $0DE1, GetHandle);
+      RCI.States.SetGLCurrentTexture(0, GL_TEXTURE_2D, GetHandle);
       if Assigned(FOnLoadMatrix) then
       begin
         glMatrixMode($1702);
@@ -3993,7 +3993,7 @@ begin
   if not FDisabled then
   begin
     glActiveTextureARB($84C0 + Index - 1);
-    if FImage.NativeTextureTarget = $0DE1 then
+    if FImage.NativeTextureTarget = GL_TEXTURE_2D then
     begin
       glEnable(FImage.NativeTextureTarget);
       RCI.States.SetGLCurrentTexture(Index - 1, FImage.NativeTextureTarget, GetHandle);
@@ -4118,7 +4118,7 @@ begin
   begin
     glActiveTextureARB($84C0 + Index - 1);
     UnApplyMappingMode(RCI, Index);
-    if (FImage.NativeTextureTarget <> $0DE1) or (FImage.NativeTextureTarget <> $84F5)
+    if (FImage.NativeTextureTarget <> GL_TEXTURE_2D) or (FImage.NativeTextureTarget <> $84F5)
       or (Assigned(LibMaterial) and not LibMaterial.FTextureMatrixIdentity)
       or Assigned(FOnLoadMatrix) or FUseTextureMatrix then
     begin
@@ -4292,7 +4292,6 @@ end;
 { @routine $4ED38C TOSWTexture_PrepareImage }
 procedure TOSWTexture.PrepareImage(Target: Cardinal);
 const
-  GL_TEXTURE_2D = $0DE1;
   GL_TEXTURE_CUBE_MAP_POSITIVE_X = $8515;
   GL_TEXTURE_CUBE_MAP_NEGATIVE_Z = $851A;
   GL_TEXTURE_COMPRESSED_IMAGE_SIZE = $86A0;

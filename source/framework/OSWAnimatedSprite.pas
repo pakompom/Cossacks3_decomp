@@ -1389,7 +1389,7 @@ begin
           TopV := Swap;
         end;
         if Assigned(Material) then
-          if not RCI.SkipWater then
+          if not RCI.IgnoreMaterials then
           begin
             Material.Apply(RCI);
             if stagMultiTextured in RCI.States.ShaderOptions then
@@ -1488,7 +1488,7 @@ begin
         if FNoZWrite then RCI.States.SetDepthWriteMask(SavedDepthWrite);
         if Assigned(Material) then
         begin
-          if not RCI.SkipWater then
+          if not RCI.IgnoreMaterials then
           begin
             if stagMultiTextured in RCI.States.ShaderOptions then
               Material.FShaderTextures.UnApply(RCI);
@@ -2196,7 +2196,7 @@ end;
 procedure TOSWAnimatedSpriteFXManager.DoRender(var RCI: TRenderContextInfo);
 var
   I, J: Integer;
-  SavedSkipWater, UseShader: Boolean;
+  SavedIgnoreMaterials, UseShader: Boolean;
   MaterialEffects: TPersistentObjectList;
   SavedShaderID, MaterialIndex: Integer;
   SavedTarget: TXShaderTarget;
@@ -2260,7 +2260,7 @@ begin
       end;
     assMaterial:
       begin
-        SavedSkipWater := RCI.SkipWater;
+        SavedIgnoreMaterials := RCI.IgnoreMaterials;
         for I := 0 to FEffects.Count - 1 do
         begin
           Effect := TOSWBAnimatedSpriteFX(FEffects.Get(I));
@@ -2283,7 +2283,7 @@ begin
             FMaterialLibrary.Materials.GetItems(I).Material.Apply(RCI);
             if stagMultiTextured in RCI.States.ShaderOptions then
               FMaterialLibrary.Materials.GetItems(I).FShaderTextures.Apply(RCI);
-            RCI.SkipWater := True;
+            RCI.IgnoreMaterials := True;
             for J := 0 to MaterialEffects.Count - 1 do
             begin
               Effect := TOSWBAnimatedSpriteFX(MaterialEffects.List^[J]);
@@ -2291,14 +2291,14 @@ begin
               Effect.BuildUniforms(RCI, Shader);
               Effect.Render(TOSWScene(RCI.Scene).CurrentBuffer, RCI);
             end;
-            RCI.SkipWater := SavedSkipWater;
+            RCI.IgnoreMaterials := SavedIgnoreMaterials;
             if stagMultiTextured in RCI.States.ShaderOptions then
               FMaterialLibrary.Materials.GetItems(I).FShaderTextures.UnApply(RCI);
             FMaterialLibrary.Materials.GetItems(I).Material.UnApply(RCI);
             TPersistentObjectList(FMaterialEffects.List^[I]).Clear;
           end;
         end;
-        RCI.SkipWater := SavedSkipWater;
+        RCI.IgnoreMaterials := SavedIgnoreMaterials;
       end;
   end;
 
