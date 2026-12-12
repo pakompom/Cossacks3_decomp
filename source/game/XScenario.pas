@@ -5,7 +5,6 @@ interface
 uses Classes, OSWPersistentClasses, XStateMachine, OSWSerializer, OSWGeometry, OSWMisc, XDateTimeManager, XCamera, XCameraTrack, XGroup, XTypes;
 
 type
-  TXScenarioProgressMode = (spmNone, spmRecording, spmPlaying); // @size $01
   TXScenario = class;
   TXScenarioList = class;
   TXAction = class;
@@ -159,6 +158,8 @@ type
     property GRStretchBrushTrgAngle: Single read FGRStretchBrushTrgAngle write FGRStretchBrushTrgAngle;
     property GRStretchBrushTag: Integer read FGRStretchBrushTag write FGRStretchBrushTag;
   end;
+
+  TXScenarioProgressMode = (spmNone, spmRecording, spmPlaying); // @size $01
 
   TXScenario = class(TObject) // @size $28
   public
@@ -974,7 +975,7 @@ end;
 
 function TXScenario.GetPlayingPercent: Integer;
 begin
-  Result := System.Round(100 / CountActions * FCurrentAction);
+  Result := OSWGeometry.Round(100 / CountActions * FCurrentAction);
 end;
 
 { @routine $7A45C0 TXScenario_GetDateTimeManager }
@@ -1048,8 +1049,8 @@ end;
 
 procedure TXScenario.ToParserStruct(Node: TOSWParserStruct);
 var
-  Actions, Entry: TOSWParserStruct;
   I: Integer;
+  Actions, Entry: TOSWParserStruct;
 begin
   Node.WriteAsString('ScenarioName', FName);
   Actions := Node.AddChild('Actions');
@@ -1476,8 +1477,8 @@ end;
 procedure TXScenarioList.FromParserStruct(Node: TOSWParserStruct; Append: Boolean);
 var
   UnreferencedParserLocal: array[0..3] of Byte;
-  Scenarios, Entry: TOSWParserStruct;
   I: Integer;
+  Scenarios, Entry: TOSWParserStruct;
 begin
   if not Append then ClearScenarios;
   Scenarios := Node.GetChild('Scenarios');
@@ -1493,8 +1494,8 @@ end;
 
 procedure TXScenarioList.ToParserStruct(Node: TOSWParserStruct);
 var
-  Scenarios, Entry: TOSWParserStruct;
   I: Integer;
+  Scenarios, Entry: TOSWParserStruct;
 begin
   Scenarios := Node.AddChild('Scenarios');
   for I := 0 to CountScenarios - 1 do

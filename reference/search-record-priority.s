@@ -1,6 +1,6 @@
 # DCC32 7.0.4.453 leaves an offset expression's scheduling priority unwritten
 # when making the type-information operand of @FinalizeRecord for a managed out
-# record. Match the game's two observed argument orders at calls to OSWFindFirst.
+# record. Match the two observed argument orders at calls to OSWFindFirst.
 # The compiler still allocates registers, emits instructions and writes relocations.
 .globl out_pri
 out_pri:
@@ -65,11 +65,21 @@ out_image:
  test edi,edi
  jz out_done
  add edi,32
+.ifdef COMPANION
+ # The other three programs also pass the record address first in Update.
+ mov ecx,edi
+ .equ out_update_rva,HOOK_RVA+out_update-start
+ lea esi,[ebp+out_update_rva]
+ call out_name_is
+ je out_check_module
+ mov edi,ecx
+.endif
  .equ out_count_rva,HOOK_RVA+out_count-start
  lea esi,[ebp+out_count_rva]
  call out_name_is
  jne out_type_first
- mov edi,[ebp+0xa786c]           # only OSWMod.CountFilesInDir uses EAX first
+out_check_module:
+ mov edi,[ebp+0xa786c]
  test edi,edi
  jz out_type_first
  mov edi,[edi+0x68]
@@ -108,3 +118,6 @@ out_unit: .asciz "OSWApplicationFileIO"
 out_func: .asciz "OSWFindFirst"
 out_mod: .asciz "OSWMod"
 out_count: .asciz "CountFilesInDir"
+.ifdef COMPANION
+out_update: .asciz "TOSWModLibrary.Update"
+.endif

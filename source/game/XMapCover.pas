@@ -713,16 +713,12 @@ var
   Parser: TOSWParserEx;
   Node: TOSWParserStruct;
   I: Integer;
-  Item: TXTerrainLocalParamsItem;
 begin
   Parser := TOSWParserEx.Create;
   Node := Parser.AddSection(nil, '', '', '');
   Node := Node.AddChild('LocalTerrainParams');
   for I := 0 to Count - 1 do
-  begin
-    Item := GetTerrainParamsItem(I);
-    Item.SaveToStruct(Node.AddChild('*'));
-  end;
+    GetTerrainParamsItem(I).SaveToStruct(Node.AddChild('*'));
   Parser.SaveToStream(Stream);
   Parser.Free;
 end;
@@ -831,8 +827,8 @@ end;
 
 procedure TXTileCoverCollection.SaveToStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Child: TOSWParserStruct;
+  I: Integer;
 begin
   if Node = nil then Exit;
   for I := 0 to Count - 1 do
@@ -944,8 +940,8 @@ end;
 
 procedure TXHeightTileZonesCollection.SaveToStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Child: TOSWParserStruct;
+  I: Integer;
 begin
   if Node = nil then Exit;
   for I := 0 to Count - 1 do
@@ -1059,8 +1055,8 @@ end;
 
 procedure TXAngleTileZonesCollection.SaveToStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Child: TOSWParserStruct;
+  I: Integer;
 begin
   if Node = nil then Exit;
   for I := 0 to Count - 1 do
@@ -1177,8 +1173,8 @@ end;
 
 procedure TXPatternLocalZonesList.SaveToStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Child: TOSWParserStruct;
+  I: Integer;
 begin
   if Assigned(Node) then
   begin
@@ -1363,8 +1359,8 @@ end;
 
 function TXPatternCoverList.SaveToStruct(Node: TOSWParserStruct): Boolean;
 var
-  I: Integer;
   Child: TOSWParserStruct;
+  I: Integer;
   Item: TXPatternCover;
 begin
   if Assigned(Node) then
@@ -1625,8 +1621,8 @@ end;
 
 procedure TXTerrainLocalPresetList.SaveToStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Child: TOSWParserStruct;
+  I: Integer;
 begin
   if Assigned(Node) then
   begin
@@ -1728,8 +1724,8 @@ end;
 
 procedure TXLightPatternList.SaveToStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Child: TOSWParserStruct;
+  I: Integer;
 begin
   if Assigned(Node) then
   begin
@@ -2033,13 +2029,12 @@ end;
 
 procedure TXClimaticZonesCollection.SaveToStream(Stream: TStream);
 var
-  Parser: TOSWParserEx;
   Node, Child: TOSWParserStruct;
+  Parser: TOSWParserEx;
   I: Integer;
 begin
   Parser := TOSWParserEx.Create;
-  Node := Parser.AddSection(nil, '', '', '');
-  Node := Node.AddChild('ClimaticZones');
+  Node := Parser.AddSection(nil, '', '', '').AddChild('ClimaticZones');
   for I := 0 to Count - 1 do
   begin
     Child := Node.AddChild('*');

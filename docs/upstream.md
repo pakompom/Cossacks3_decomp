@@ -38,6 +38,10 @@ applicable notices.
 | `vendor/tregexpr/` | [Sorokin's 0.947 source](https://github.com/iMega/devium-cms/blob/0f4d5a9f04892f5b2a461da8539fae72c9a80cba/Source/Common/RegExpr.pas) adapted to the native `OSWRegExpr` opcodes and parser state; its exact historical release is unidentified |
 | `vendor/lnet/` | [lNet 0.6.5](https://github.com/almindor/lnet/tree/4b6773ff57060cb800b093f79cbab76c1fa42d28/lib), with socket behavior shared by the [FPC 3.0.0 copy](https://github.com/fpc/FPCSource/tree/release_3_0_0/utils/fppkg/lnet) |
 
+The editor uses the [FastMM4 usage tracker](https://github.com/pleriche/FastMM4/blob/6b374787314666c502efb1179712c3462c7d2c3c/Demos/Usage%20Tracker/FastMMUsageTracker.pas)
+in `companions/editor/` and the C++ highlighter in `vendor/synedit/`.
+Both come from the versions listed above.
+
 FastMM4 offers MPL 1.1 or LGPL 2.1. Fastcode's license and FastMove's separate
 permission notice remain with their sources. SynEdit headers describe its
 MPL/GPL terms; `SynRegExpr` retains Sorokin's separate notice. TntUnicode's

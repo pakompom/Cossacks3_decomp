@@ -209,6 +209,7 @@ function Ceil(Value: Single): Integer; overload; // @addr $4A6A6C @identity Ceil
 
 function MinFloat(A, B: Single): Single; overload; // @addr $4A6B7C
 function MinFloat(A, B: Extended): Extended; overload; // @addr $4A6BA4 @identity MinExtended
+function MaxFloat(const v1, v2 : Double) : Double; overload; // @unbound
 function MaxFloat(A, B: Extended): Extended; overload; // @addr $4A6C14 @identity MaxExtended
 function MaxFloat(A, B: Single): Single; overload; // @addr $4A6BEC
 
@@ -647,7 +648,6 @@ function MaxFloat(values : PSingleArray; nbItems : Integer) : Single; overload; 
 function MaxFloat(values : PDoubleArray; nbItems : Integer) : Double; overload; // @unbound
 function MaxFloat(values : PExtendedArray; nbItems : Integer) : Extended; overload; // @unbound
 function MaxFloat(const v : array of Single) : Single; overload; // @unbound
-function MaxFloat(const v1, v2 : Double) : Double; overload; // @unbound
 function MaxFloat(const v1, v2, v3 : Double) : Double; overload; // @unbound
 function MaxFloat(const v1, v2, v3 : Extended) : Extended; overload; // @unbound
 function MinInteger(const v1, v2 : Cardinal) : Cardinal; overload; // @unbound

@@ -4104,7 +4104,9 @@ end;
 procedure DScriptSetFullScreenMode(const amode: Integer); stdcall;
 begin
   {$IFNDEF LINUX}
+  {$IFNDEF EDITOR}
   DMScript.FProject.FViewer.FFullScreenViewer.SetScreenMode(amode);
+  {$ENDIF}
   {$ENDIF}
 end;
 { @end $6AEDC4 }
@@ -4112,7 +4114,11 @@ end;
 { @routine $6AEDE4 DScriptGetCurrentResolutionMode }
 function DScriptGetCurrentResolutionMode: Integer; stdcall;
 begin
+  {$IFDEF EDITOR}
+  Result := 0;
+  {$ELSE}
   Result := DMScript.FProject.FViewer.FFullScreenViewer.FVideoModeIndex;
+  {$ENDIF}
 end;
 { @end $6AEDE4 }
 
@@ -7116,14 +7122,22 @@ end;
 { @routine $6B467C DScriptIsEditor }
 function DScriptIsEditor: Boolean; stdcall;
 begin
+  {$IFDEF EDITOR}
+  Result := True;
+  {$ELSE}
   Result := False;
+  {$ENDIF}
 end;
 { @end $6B467C }
 
 { @routine $6B4680 DScriptIsEngine }
 function DScriptIsEngine: Boolean; stdcall;
 begin
+  {$IFDEF COMPANION}
+  Result := False;
+  {$ELSE}
   Result := True;
+  {$ENDIF}
 end;
 { @end $6B4680 }
 

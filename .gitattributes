@@ -1,2 +1,3 @@
 source/game/*.dfm text eol=crlf
 vendor/tntunicode/License.rtf binary
+companions/*/*.dfm text eol=crlf

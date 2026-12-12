@@ -7081,8 +7081,10 @@ begin
   y := System.Round(65535 * Application.MainForm.ClientToScreen(Classes.Point(x, y)).Y / Screen.Height);
   MouseInput.Move([], x, y);
   {$ELSE}
+  {$IFNDEF FILE_LOG_ONLY}
   x := OSWGeometry.Round(65535 * Application.MainForm.ClientToScreen(Classes.Point(x, y)).X / Screen.Width);
   y := OSWGeometry.Round(65535 * Application.MainForm.ClientToScreen(Classes.Point(x, y)).Y / Screen.Height);
+  {$ENDIF}
   mouse_event($8001, x, y, 0, 0);
   {$ENDIF}
 end;

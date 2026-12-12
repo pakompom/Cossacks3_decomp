@@ -536,7 +536,7 @@ end;
 
 procedure TXButtonCollection.DeleteButtonItem(Index: Word);
 begin
-  if Index < Count then Delete(Index);
+  if (Index >= 0) and (Count > Index) then Delete(Index);
 end;
 
 { @routine $57E678 TXButtonCollection_GetButtonItem }

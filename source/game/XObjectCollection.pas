@@ -535,9 +535,9 @@ end;
 procedure TXObjectCollection.SaveToStream(Stream: TStream);
 var
   I: Integer;
+  FileName: AnsiString;
   Parser: TOSWParserEx;
   Root, Node: TOSWParserStruct;
-  FileName: AnsiString;
 begin
   if Assigned(Stream) then
   begin

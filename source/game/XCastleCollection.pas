@@ -105,8 +105,8 @@ type
     FCurrentVariation: TXBlockVariationItem; // @offset $50
     FPosition: TAffineVector; // @offset $54
     FDirection: TAffineVector; // @offset $60
-    constructor Create(Collection: TCollection); override; // @addr $7498FC @slot $1C
     destructor Destroy; override; // @addr $749998
+    constructor Create(Collection: TCollection); override; // @addr $7498FC @slot $1C
     procedure Assign(Source: TPersistent); override; // @addr $7499F0 @slot $08
     procedure SaveToBinStream(Stream: TStream); // @addr $749A88
     procedure LoadFromBinStream(Stream: TStream); // @addr $749B60

@@ -808,7 +808,7 @@ begin
     Breakpoints[High(Breakpoints)] := 0;
     TXDWSState(TXStateMachine(Machine).GetStates(Index)).FBreakpoints := Breakpoints;
   end
-  else SetLength(Breakpoints, 0);
+  else Breakpoints := nil;
   try
     TXStateMachine(Machine).ExecuteStateByIndex(Index);
   except
@@ -816,7 +816,7 @@ begin
   end;
   TXDWSState(TXStateMachine(Machine).GetStates(Index)).SetDebugger(OriginalDebugger);
   if Breakpoints <> nil then
-    SetLength(TXDWSState(TXStateMachine(Machine).GetStates(Index)).FBreakpoints, 0);
+    TXDWSState(TXStateMachine(Machine).GetStates(Index)).FBreakpoints := nil;
 end;
 
 procedure CatchDolbaniyOptimizator(var Value);

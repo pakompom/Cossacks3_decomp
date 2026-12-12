@@ -921,8 +921,8 @@ var
 begin
   if FileStreamExists(FileName) then
   begin
-    Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
     try
+      Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
       LoadFromStream(Stream);
     finally
       Stream.Free;
@@ -932,9 +932,9 @@ end;
 
 procedure TXTileMapSchemesList.LoadFromStream(Stream: TStream);
 var
+  Node: TOSWParserStruct;
   Parser: TOSWParserEx;
   I: Integer;
-  Node: TOSWParserStruct;
   Item: TXTileMapScheme;
 begin
   if Stream = nil then Exit;
@@ -1156,18 +1156,16 @@ end;
 
 procedure TXPatternLayersList.LoadFromStruct(Node: TOSWParserStruct);
 var
-  Child: TOSWParserStruct;
+  Item: TXPatternLayer;
   I: Integer;
 begin
   if not Assigned(Node) then Exit;
   Clean;
-  with Node do
-    for I := 0 to GetCount - 1 do
-      with AddPatternLayer do
-      begin
-        Child := GetChildByIndex(I);
-        LoadFromStruct(Child);
-      end;
+  for I := 0 to Node.GetCount - 1 do
+  begin
+    Item := AddPatternLayer;
+    Item.LoadFromStruct(Node.GetChildByIndex(I));
+  end;
 end;
 
 procedure TXPatternLayersList.SaveToStruct(Node: TOSWParserStruct);
@@ -1259,8 +1257,8 @@ var
 begin
   if FileStreamExists(FileName) then
   begin
-    Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
     try
+      Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
       LoadFromStream(Stream);
     finally
       Stream.Free;
@@ -1270,16 +1268,17 @@ end;
 
 procedure TXColorPatternsList.LoadFromStream(Stream: TStream);
 var
+  Parent, Node: TOSWParserStruct;
   Parser: TOSWParserEx;
-  I: Integer;
-  Node, Parent: TOSWParserStruct;
   Item: TXColorPatternsItem;
+  I: Integer;
 begin
   if Stream = nil then Exit;
   Parser := TOSWParserEx.Create;
   Parser.LoadFromStream(Stream);
   Clean;
-  Parent := Parser.GetSection(0).GetChild('ForestPatterns');
+  Parent := Parser.GetSection(0);
+  Parent := Parent.GetChild('ForestPatterns');
   for I := 0 to Parent.GetCount - 1 do
   begin
     Node := Parent.GetChildByIndex(I);
@@ -1415,8 +1414,8 @@ var
 begin
   if FileStreamExists(FileName) then
   begin
-    Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
     try
+      Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
       LoadFromStream(Stream);
     finally
       Stream.Free;
@@ -1428,8 +1427,8 @@ procedure TXTileChallengeList.LoadFromStream(Stream: TStream);
 var
   Parser: TOSWParserEx;
   Parent: TOSWParserStruct;
-  I: Integer;
   Item: TXTileChallenge;
+  I: Integer;
 begin
   if Stream = nil then Exit;
   Parser := TOSWParserEx.Create;
@@ -1854,7 +1853,7 @@ end;
 
 procedure TXGlobalMapGenerator.SaveToStream(Stream: TStream);
 var
-  Root, Colors: TOSWParserStruct;
+  Root, Child: TOSWParserStruct;
   I, Red, Green, Blue: Integer;
 begin
   if Stream = nil then Exit;
@@ -1960,18 +1959,19 @@ begin
       WriteAsInteger('UnrecognizedColor.Green', Green);
       WriteAsInteger('UnrecognizedColor.Blue', Blue);
     end;
-    Colors := Root.AddChild('RiverColors');
+    Root := Root.AddChild('RiverColors');
     for I := 0 to RiverColors.Count - 1 do
-      with RiverColors.GetRiverColor(I), Colors.AddChild('*') do
+      with RiverColors.GetRiverColor(I) do
       begin
-        WriteAsInteger('MinWidth', MinWidth);
-        WriteAsInteger('MaxWidth', MaxWidth);
+        Child := Root.AddChild('*');
+        Child.WriteAsInteger('MinWidth', MinWidth);
+        Child.WriteAsInteger('MaxWidth', MaxWidth);
         Red := Color mod 256;
         Green := (Color mod 65536) div 256;
         Blue := Color div 65536;
-        WriteAsInteger('Color.Red', Red);
-        WriteAsInteger('Color.Green', Green);
-        WriteAsInteger('Color.Blue', Blue);
+        Child.WriteAsInteger('Color.Red', Red);
+        Child.WriteAsInteger('Color.Green', Green);
+        Child.WriteAsInteger('Color.Blue', Blue);
       end;
     SaveToStream(Stream);
     Free;
@@ -2229,8 +2229,8 @@ end;
 
 function TXGlobalMapGenerator.GetPixelFromBitmap(Image: TBitmap; X, Y: Single): Single;
 var
-  X0, X1, Y0, Y1: Integer;
   Left, Right, Top, Bottom: Single;
+  X0, X1, Y0, Y1: Integer;
 begin
   X0 := OSWGeometry.Floor(X);
   X1 := X0 + 1;
@@ -2247,8 +2247,8 @@ end;
 
 procedure TXGlobalMapGenerator.LoadHeightMapFromImage;
 var
-  X, Y, I, J, Peak, Count: Integer;
   Level, X0, Y0, X1, Y1: Single;
+  X, Y, I, J, Count, Peak: Integer;
 begin
   if LoadBMPFromFile(HeightDataFileName) then
   begin
@@ -2313,8 +2313,8 @@ end;
 
 procedure TXGlobalMapGenerator.LoadDepthMapFromImage;
 var
-  X, Y, I, J, Lowest, Count: Integer;
   Level, X0, Y0, X1, Y1: Single;
+  X, Y, I, J, Count, Lowest: Integer;
   AllWater: Boolean;
 begin
   if LoadBMPFromFile(DepthDataFileName) then
@@ -2351,11 +2351,11 @@ begin
         end;
         if AllWater then
         begin
-          HeightMap[X, Y] := MinHeight + (MaxDepth - MinHeight) * (255 - Level) / (255 - Lowest);
+          HeightMap[X, Y] := MinHeight + (255 - Level) * (MaxDepth - MinHeight) / (255 - Lowest);
           if X = MapWidth - 1 then
-            HeightMap[MapWidth, Y] := MinHeight + (MaxDepth - MinHeight) * (255 - Level) / (255 - Lowest);
+            HeightMap[MapWidth, Y] := MinHeight + (255 - Level) * (MaxDepth - MinHeight) / (255 - Lowest);
           if Y = MapHeight - 1 then
-            HeightMap[X, MapHeight] := MinHeight + (MaxDepth - MinHeight) * (255 - Level) / (255 - Lowest);
+            HeightMap[X, MapHeight] := MinHeight + (255 - Level) * (MaxDepth - MinHeight) / (255 - Lowest);
           WaterMap[X, Y] := True;
           PatternMap[X, Y] := True;
         end;
@@ -2492,7 +2492,7 @@ end;
 
 procedure TXGlobalMapGenerator.GenerateTileMap(var Tiles: TXTileMap; BlockSize: Integer);
 var
-  X, Y, I, J, Scheme, Zone, K: Integer;
+  I, J, K, X, Y, Zone, Scheme: Integer;
   Total, Pick, Accumulated, Height: Single;
 begin
   if BlockSize = 0 then Exit;
@@ -2540,8 +2540,8 @@ end;
 
 procedure TXGlobalMapGenerator.GenerateAngleTiles;
 var
+  Total, Angle: Single;
   X, Y, I, Scheme, J: Integer;
-  Total, Angle, Pick: Single;
 begin
   for X := 0 to MapWidth - 1 do
     for Y := 0 to MapHeight - 1 do
@@ -2564,11 +2564,8 @@ begin
                   if (AngleTiles.GetAngleTileItem(J).AngleStart < Angle) and
                      (AngleTiles.GetAngleTileItem(J).AngleEnd > Angle) and
                      (AngleTiles.GetAngleTileItem(J).TileIndex > -1) then
-                  begin
-                    Pick := Random;
-                    if AngleTiles.GetAngleTileItem(J).Freq > Pick then
+                    if AngleTiles.GetAngleTileItem(J).Freq > Random then
                       SurfaceMap[X, Y] := AngleTiles.GetAngleTileItem(J).TileIndex;
-                  end;
             end;
     end;
 end;
@@ -2641,14 +2638,14 @@ var
 begin
   for I := -Radius to Radius do
     for J := -Radius to Radius do
-      if (Sqr(I) + Sqr(J) <= Radius) and IsInRange(X + I, 1, MapWidth - 1) and
-         IsInRange(Y + J, 1, MapHeight - 1) then
-        OffsetMap[X + I, Y + J] :=
-          (OffsetMap[X + I - 1, Y + J] + HeightMap[X + I - 1, Y + J] +
-           OffsetMap[X + I + 1, Y + J] + HeightMap[X + I + 1, Y + J] +
-           OffsetMap[X + I, Y + J] + HeightMap[X + I, Y + J] +
-           OffsetMap[X + I, Y + J - 1] + HeightMap[X + I, Y + J - 1] +
-           OffsetMap[X + I, Y + J + 1] + HeightMap[X + I, Y + J + 1]) / 5 - HeightMap[X + I, Y + J];
+      if (Sqr(I) + Sqr(J) <= Radius) then
+        if IsInRange(X + I, 1, MapWidth - 1) and IsInRange(Y + J, 1, MapHeight - 1) then
+          OffsetMap[X + I, Y + J] :=
+            (OffsetMap[X + I - 1, Y + J] + HeightMap[X + I - 1, Y + J] +
+             OffsetMap[X + I + 1, Y + J] + HeightMap[X + I + 1, Y + J] +
+             OffsetMap[X + I, Y + J] + HeightMap[X + I, Y + J] +
+             OffsetMap[X + I, Y + J - 1] + HeightMap[X + I, Y + J - 1] +
+             OffsetMap[X + I, Y + J + 1] + HeightMap[X + I, Y + J + 1]) / 5 - HeightMap[X + I, Y + J];
 end;
 
 procedure TXGlobalMapGenerator.ImplementOffsetMap;
@@ -2674,12 +2671,11 @@ end;
 
 procedure TXGlobalMapGenerator.AddForest;
 var
-  X, Y, I, J, DX, DY, Layer, Layers, Green: Integer;
   X0, Y0, X1, Y1: Single;
+  Pattern: TXPattern;
+  X, Y, Layer, Layers, I, J, DX, DY, Green: Integer;
   Border: Boolean;
   Settings: TXColorPatternsItem;
-  Pattern: TXPattern;
-
 begin
   TLog('Adding forest...');
   if ForestPatterns.Count <= 0 then Exit;
@@ -2713,23 +2709,22 @@ begin
   for X := 0 to MapWidth - 1 do
     for Y := 0 to MapHeight - 1 do
       if PatternMap[X, Y] then
-        for DX := -1 to 1 do
-          for DY := -1 to 1 do
-            if (DX <> 0) or ((DY <> 0) and ((Y + DY < 0) or (Y + DY >= MapHeight) or not PatternMap[X, Y + DY])) then
+        for I := -1 to 1 do
+          for J := -1 to 1 do
+            if (I <> 0) or ((J <> 0) and not PatternMap[X + I, Y + J]) then
             begin
-              X0 := (X + DX) * BitMap.Width / MapWidth;
-              Y0 := (Y + DY) * BitMap.Height / MapHeight;
+              X0 := (X + I) * BitMap.Width / MapWidth;
+              Y0 := (Y + J) * BitMap.Height / MapHeight;
               X1 := X0 + BitMap.Width / MapWidth;
               Y1 := Y0 + BitMap.Height / MapHeight;
               Settings := nil;
-              for I := OSWGeometry.Floor(X0) to OSWGeometry.Floor(X1) - 1 do
-                for J := OSWGeometry.Floor(Y0) to OSWGeometry.Floor(Y1) - 1 do
+              for DX := OSWGeometry.Floor(X0) to OSWGeometry.Floor(X1) - 1 do
+                for DY := OSWGeometry.Floor(Y0) to OSWGeometry.Floor(Y1) - 1 do
                 begin
-                  Green := BitMap.Canvas.Pixels[I, J] mod 65536 div 256;
+                  Green := BitMap.Canvas.Pixels[DX, DY] mod 65536 div 256;
                   Settings := ForestPatterns.GetColorPatternsItemByColor(Green);
-                  if Assigned(Settings) and (Settings.BorderPatterns.Count > 0) and
-                     (X + DX >= 0) and (X + DX < MapWidth) and (Y + DY >= 0) and (Y + DY < MapHeight) then
-                    RiverMask[X + DX, Y + DY] := True;
+                  if Assigned(Settings) and (Settings.BorderPatterns.Count > 0) then
+                    RiverMask[X + I, Y + J] := True;
                 end;
             end;
   for X := 0 to MapWidth - 1 do
@@ -2754,8 +2749,8 @@ begin
           TryForestPatternStand(ForestPlayer, Pattern, nil, X - MapWidth div 2, Y - MapHeight div 2, Random(4) * (Pi * 0.5), 0);
       end;
   Layers := 0;
-  for I := 0 to ForestPatterns.Count - 1 do
-    if ForestPatterns.GetColorPatternsItem(I).PatternLayers.Count > Layers then Layers := ForestPatterns.GetColorPatternsItem(I).PatternLayers.Count;
+  for X := 0 to ForestPatterns.Count - 1 do
+    if ForestPatterns.GetColorPatternsItem(X).PatternLayers.Count > Layers then Layers := ForestPatterns.GetColorPatternsItem(X).PatternLayers.Count;
   for Layer := 0 to Layers - 1 do
     for X := 0 to MapWidth - 1 do
       for Y := 0 to MapHeight - 1 do
@@ -2932,7 +2927,7 @@ end;
 
 function TXGlobalMapGenerator.CheckNoIntersect(X, Y: Integer; Pattern: TXPattern; Angle: Single): Boolean;
 var
-  I, J, RX, RY: Integer;
+  RX, RY, I, J: Integer;
   V: TAffineVector;
 begin
   for I := X - (Pattern.FWidth - 1) div 2 to X + (Pattern.FWidth - 1) div 2 do
@@ -2944,12 +2939,12 @@ begin
       RY := OSWGeometry.Round(Y + V[2]);
       if IsInRange(RX, 0, MapWidth - 1) and IsInRange(RY, 0, MapHeight - 1) then
       begin
-        if not Pattern.GetMaskValue(RY - Y + (Pattern.FHeight - 1) div 2, RX - X + (Pattern.FWidth - 1) div 2) and
-           PatternMap[RX, RY] then
-        begin
-          Result := False;
-          Exit;
-        end;
+        if not Pattern.GetMaskValue(RY - Y + (Pattern.FHeight - 1) div 2, RX - X + (Pattern.FWidth - 1) div 2) then
+          if PatternMap[RX, RY] then
+          begin
+            Result := False;
+            Exit;
+          end;
       end
       else
       begin
@@ -3025,15 +3020,16 @@ end;
 
 function TXGlobalMapGenerator.PutTown(Town, Parent: TXTown; Player: TXPlayer; CheckOverlap: Boolean): Boolean;
 var
-  Road: TXDecalSet;
   ParentNode: TXTrackNode;
   GlobalPattern: TXGlobalPattern;
   Pattern: TXPattern;
-  TemplateDecal, PlacedDecal: TXDecal;
+  TemplateDecal: TXDecal;
   Angle, FlatHeight, Factor: Single;
   V, OtherDirection, Position, Shift: TAffineVector;
-  J, X, Y, RX, RY, CenterX, CenterY, MaskX, MaskY, Radius, FirstObject, Passes: Integer;
+  J, X, Y, RX, RY, Radius, MaskX, MaskY, CenterX, CenterY, FirstObject, Passes: Integer;
   Allowed: Boolean;
+  Road: TXDecalSet;
+  PlacedDecal: TXDecal;
 begin
   Result := False;
   Allowed := True;
@@ -3123,8 +3119,8 @@ begin
         RY := OSWGeometry.Round(CenterY + V[2]);
         if IsInRange(RX, 1, MapWidth - 1) and IsInRange(RY, 1, MapHeight - 1) then
         begin
-          MaskX := (Pattern.FWidth - 1) div 2 + (X - CenterX);
-          MaskY := (Pattern.FHeight - 1) div 2 + (Y - CenterY);
+          MaskX := (X - CenterX) + (Pattern.FWidth - 1) div 2;
+          MaskY := (Y - CenterY) + (Pattern.FHeight - 1) div 2;
           if not (Pattern.GetMaskValue(MaskY, MaskX) and
                   Pattern.GetMaskValue(MaskY - 1, MaskX) and Pattern.GetMaskValue(MaskY + 1, MaskX) and
                   Pattern.GetMaskValue(MaskY, MaskX - 1) and Pattern.GetMaskValue(MaskY - 1, MaskX - 1) and
@@ -3147,8 +3143,8 @@ begin
         RY := OSWGeometry.Round(CenterY + V[2]);
         if IsInRange(RX, 1, MapWidth - 1) and IsInRange(RY, 1, MapHeight - 1) then
         begin
-          MaskX := (Pattern.FWidth - 1) div 2 + (X - CenterX);
-          MaskY := (Pattern.FHeight - 1) div 2 + (Y - CenterY);
+          MaskX := (X - CenterX) + (Pattern.FWidth - 1) div 2;
+          MaskY := (Y - CenterY) + (Pattern.FHeight - 1) div 2;
           if not (Pattern.GetMaskValue(MaskY, MaskX) and
                   Pattern.GetMaskValue(MaskY - 1, MaskX) and Pattern.GetMaskValue(MaskY + 1, MaskX) and
                   Pattern.GetMaskValue(MaskY, MaskX - 1) and Pattern.GetMaskValue(MaskY - 1, MaskX - 1) and
@@ -3158,7 +3154,7 @@ begin
         end;
       end;
     Passes := OSWGeometry.Round(TownSmoothPasses * Town.TownType.Size);
-    Radius := OSWGeometry.Round(TownSmoothRadiusFactor * Town.TownType.Size);
+    Radius := OSWGeometry.Round(Town.TownType.Size * TownSmoothRadiusFactor);
     Factor := TownSmoothFactor;
     for J := 0 to Passes - 1 do
       for X := CenterX - Radius to CenterX + Radius do
@@ -3170,11 +3166,11 @@ begin
           RY := OSWGeometry.Round(CenterY + V[2]);
           if IsInRange(RX, 1, MapWidth - 1) and IsInRange(RY, 1, MapHeight - 1) then
           begin
-            MaskX := (Pattern.FWidth - 1) div 2 + (X - CenterX);
-            MaskY := (Pattern.FHeight - 1) div 2 + (Y - CenterY);
+            MaskX := (X - CenterX) + (Pattern.FWidth - 1) div 2;
+            MaskY := (Y - CenterY) + (Pattern.FHeight - 1) div 2;
             HeightMap[RX, RY] := (1 - Factor) * HeightMap[RX, RY] +
-              Factor * HeightMap[RX - 1, RY] * 0.25 + Factor * HeightMap[RX + 1, RY] * 0.25 +
-              Factor * HeightMap[RX, RY - 1] * 0.25 + Factor * HeightMap[RX, RY + 1] * 0.25;
+              Factor * HeightMap[RX - 1, RY] / 4 + Factor * HeightMap[RX + 1, RY] / 4 +
+              Factor * HeightMap[RX, RY - 1] / 4 + Factor * HeightMap[RX, RY + 1] / 4;
           end;
         end;
   end;
@@ -3182,9 +3178,9 @@ end;
 
 procedure TXGlobalMapGenerator.AddTowns;
 var
+  Player: TXPlayer;
   I, J, K: Integer;
   Added: TXTown;
-  Player: TXPlayer;
 begin
   TLog('Adding towns...');
   for I := 0 to Fractions.Count - 1 do
@@ -3232,9 +3228,9 @@ procedure TXGlobalMapGenerator.AddVillages;
 var
   I, J, K, N, Count, Attempt: Integer;
   Child: TXTown;
-  Player: TXPlayer;
   Offset, CandidatePosition: TAffineVector;
-  Pending, Overlaps: Boolean;
+  Overlaps, Pending: Boolean;
+  Player: TXPlayer;
 begin
   Player := nil;
   Pending := False;
@@ -3322,11 +3318,11 @@ end;
 
 procedure TXGlobalMapGenerator.AddGlobalCover;
 var
+  Placed, Decal: TXDecal;
   X, Y, I, J, K, Index: Integer;
+  Pattern: TXPattern;
   RandomValue, DX, DY: Single;
   Position: TAffineVector;
-  Pattern: TXPattern;
-  Decal, Placed: TXDecal;
 begin
   TLog('Adding patterns...');
   for X := 0 to MapWidth - 1 do
@@ -3353,7 +3349,7 @@ begin
                       if NoIntersect then
                       begin
                         if TryPatternStand(ForestPlayer, Pattern, Decal, X - MapWidth div 2 + DX,
-                                        Y - MapHeight div 2 + DY, Random(4) * (Pi * 0.5)) then Continue;
+                                        Y - MapHeight div 2 + DY, Random(4) * (Pi * 0.5)) then;
                       end
                       else
                       begin
@@ -3375,8 +3371,8 @@ end;
 
 procedure TXGlobalMapGenerator.AddWater;
 var
-  BlockX, BlockY, I, J: Integer;
   X0, Y0, X1, Y1, Width, Height: Single;
+  BlockX, BlockY, I, J: Integer;
   Field: TXWaterField;
   HasWater: Boolean;
 begin
@@ -3435,8 +3431,8 @@ end;
 
 procedure TXGlobalMapGenerator.ClearBridgesCollision;
 var
-  BridgeIndex, I, J: Integer;
   MinX, MaxX, MinY, MaxY: Single;
+  BridgeIndex, I, J: Integer;
   Edge: TAffineVector;
   Box: TBoundingBox;
   Quad, CellQuad: TQuad;
@@ -3463,8 +3459,8 @@ begin
       if Quad[I][2] > MaxY then MaxY := Quad[I][2];
     end;
     with TXProject(Project).Map.World do
-      for I := OSWGeometry.Floor(MinX * 2) to OSWGeometry.Floor(MaxX * 2) do
-        for J := OSWGeometry.Floor(MinY * 2) to OSWGeometry.Floor(MaxY * 2) do
+      for I := OSWGeometry.Floor(2 * MinX) to OSWGeometry.Floor(2 * MaxX) do
+        for J := OSWGeometry.Floor(2 * MinY) to OSWGeometry.Floor(2 * MaxY) do
         begin
           CellQuad[0] := AffineVectorMake(I / 2, 0, J / 2);
           CellQuad[1] := AffineVectorMake((I + 1) / 2, 0, J / 2);
@@ -3495,13 +3491,14 @@ end;
 
 procedure TXGlobalMapGenerator.AddBridges;
 var
-  I, PatternIndex, Color: Integer;
+  I, Color: Integer;
   UnreferencedPrefix: array[0..3] of Byte;
   Angle: Single;
   UnreferencedBridgeLocals: array[0..7] of Byte;
   Position: TAffineVector;
   PatternName, DecalName: AnsiString;
   Span: Single;
+  PatternIndex: Integer;
   Subset: TXRiverDecalSubset;
   Pattern: TXPattern;
   Road: TXDecalSet;
@@ -3538,14 +3535,14 @@ begin
         if Assigned(Decal) then
         begin
           Decal.SetScaleFactor(AffineVectorMake(Road.Scale, Road.Scale, 0));
-          Decal.Position.AsAffineVector := VectorAdd(Position, VectorScale(BridgeInfoList.GetBridgeInfo(I).Direction, Span * 0.5));
+          Decal.Position.AsAffineVector := VectorAdd(Position, VectorScale(BridgeInfoList.GetBridgeInfo(I).Direction, Span / 2));
           Decal.TexRollAngle := -90 - RadToDeg(Angle);
         end;
         Decal := TXProject(Project).GetDecalManager.AddNewDecal(DecalName);
         if Assigned(Decal) then
         begin
           Decal.SetScaleFactor(AffineVectorMake(Road.Scale, Road.Scale, 0));
-          Decal.Position.AsAffineVector := VectorAdd(Position, VectorScale(BridgeInfoList.GetBridgeInfo(I).Direction, -Span * 0.5));
+          Decal.Position.AsAffineVector := VectorAdd(Position, VectorScale(BridgeInfoList.GetBridgeInfo(I).Direction, -Span / 2));
           Decal.TexRollAngle := 90 - RadToDeg(Angle);
         end;
       end;
@@ -3555,15 +3552,12 @@ end;
 
 procedure TXGlobalMapGenerator.PrepareRiversTexture;
 var
-  Source, Image: TBitmap;
-  X, Y: Integer;
-  Finished, Found, Joined: Boolean;
-  NextDX, NextDY, BestTurn, NextX, NextY, BestWidth: Integer;
-  LastDX, LastDY, EmptyCount: Integer;
-  Width, DX, DY: Integer;
-  StartX, StartY: Integer;
+  LastDX, LastDY, NextDX, NextDY, BestTurn: Integer;
+  StartX, StartY, NextX, NextY, EmptyCount, Width, BestWidth: Integer;
   BestDistance: Single;
-  Branch: Boolean;
+  Found, Finished, Branch, Joined: Boolean;
+  Source, Image: TBitmap;
+  X, Y, DX, DY: Integer;
   Distance: Single;
 begin
   TLog('Preparing rivers...');
@@ -3702,7 +3696,7 @@ end;
 
 function TXGlobalMapGenerator.GetRiverPixelCount(X, Y: Integer): Integer;
 var
-  I, J, K, Color: Integer;
+  Color, I, J, K: Integer;
 begin
   Result := 0;
   if (X > -1) and (X < BitMap.Width) and (Y > -1) and (Y < BitMap.Height) then
@@ -3722,9 +3716,8 @@ end;
 
 function TXGlobalMapGenerator.GetPointSize(X, Y: Integer; Image: TBitmap; var Distance: Single; var Branch: Boolean): Integer;
 var
-  Size, DX, DY, MaxX, MinY, MaxY: Integer;
+  DX, DY, Column, Row, MinX, MaxX, MinY, MaxY, Size, Count: Integer;
   Found, Solid: Boolean;
-  MinX, Count, Left, Column, Row: Integer;
   Best: Single;
 begin
   Result := 0;
@@ -3738,17 +3731,17 @@ begin
     Found := False;
     Distance := Best;
     Best := 3.4e38;
-    for Left := -Size + 1 to 0 do
+    for DX := -Size + 1 to 0 do
       for DY := -Size + 1 to 0 do
       begin
         Solid := True;
         for Column := 0 to Size - 1 do
           for Row := 0 to Size - 1 do
-            if Image.Canvas.Pixels[X + Left + Column, Y + DY + Row] <> RiverColor then Solid := False;
+            if Image.Canvas.Pixels[X + DX + Column, Y + DY + Row] <> RiverColor then Solid := False;
         if Solid then
         begin
-          if Sqrt(Sqr(Left + (Size - 1) / 2) + Sqr(DY + (Size - 1) / 2)) < Best then
-            Best := Sqrt(Sqr(Left + (Size - 1) / 2) + Sqr(DY + (Size - 1) / 2));
+          if Sqrt(Sqr(DX + (Size - 1) / 2) + Sqr(DY + (Size - 1) / 2)) < Best then
+            Best := Sqrt(Sqr(DX + (Size - 1) / 2) + Sqr(DY + (Size - 1) / 2));
           Found := True;
         end;
       end;
@@ -3761,15 +3754,16 @@ begin
   MaxY := -MaxInt;
   for DX := -1 to 1 do
     for DY := -1 to 1 do
-      if (Sqr(DX) + Sqr(DY) > 0) and (Image.Canvas.Pixels[X + DX, Y + DY] <> RiverColor) and
-        (Image.Canvas.Pixels[X + DX, Y + DY] <> BgColor) then
-      begin
-        if DX > MaxX then MaxX := DX;
-        if DY > MaxY then MaxY := DY;
-        if DX < MinX then MinX := DX;
-        if DY < MinY then MinY := DY;
-        Inc(Count);
-      end;
+      if Sqr(DX) + Sqr(DY) > 0 then
+        if (Image.Canvas.Pixels[X + DX, Y + DY] <> RiverColor) and
+           (Image.Canvas.Pixels[X + DX, Y + DY] <> BgColor) then
+        begin
+          if DX > MaxX then MaxX := DX;
+          if DY > MaxY then MaxY := DY;
+          if DX < MinX then MinX := DX;
+          if DY < MinY then MinY := DY;
+          Inc(Count);
+        end;
   if Count >= 3 then Branch := True;
   if (Abs(MaxX - MinX) = 2) or (Abs(MaxY - MinY) = 2) then Branch := True;
   Result := Size - 1;
@@ -3858,13 +3852,14 @@ end;
 
 function TXGlobalMapGenerator.IsRiverStart(X, Y: Integer): Boolean;
 var
-  I, DX, DY, Color: Integer;
+  I, DX, DY: Integer;
+  Color: TColor;
   Subset: TXRiverDecalSubset;
 begin
   Result := False;
   Color := BitMap.Canvas.Pixels[X, Y];
   for I := 0 to RiverColors.Count - 1 do
-    if Color = RiverColors.GetRiverColor(I).Color then
+    if RiverColors.GetRiverColor(I).Color = Color then
     begin
       Subset := TXProject(Project).Resource.DecalSetManager.FRiverDecalSetList.GetRiverDecalSet(0).GetRiverDecalSubsetByRiverColor(Color);
       if Assigned(Subset) and (Subset.StartRiverColor > -1) then
@@ -3872,19 +3867,20 @@ begin
           for DY := -1 to 1 do
             if not Result and ((DX <> 0) or (DY <> 0)) and
                (BitMap.Canvas.Pixels[X + DX, Y + DY] = Subset.StartRiverColor) then Result := True;
-      Break;
+      Exit;
     end;
 end;
 
 function TXGlobalMapGenerator.IsRiverDelta(X, Y: Integer): Boolean;
 var
-  I, DX, DY, Color: Integer;
+  I, DX, DY: Integer;
+  Color: TColor;
   Subset: TXRiverDecalSubset;
 begin
   Result := False;
   Color := BitMap.Canvas.Pixels[X, Y];
   for I := 0 to RiverColors.Count - 1 do
-    if Color = RiverColors.GetRiverColor(I).Color then
+    if RiverColors.GetRiverColor(I).Color = Color then
     begin
       Subset := TXProject(Project).Resource.DecalSetManager.FRiverDecalSetList.GetRiverDecalSet(0).GetRiverDecalSubsetByRiverColor(Color);
       if Assigned(Subset) and (Subset.DeltaRiverColor > -1) then
@@ -3892,7 +3888,7 @@ begin
           for DY := -1 to 1 do
             if not Result and ((DX <> 0) or (DY <> 0)) and
                (BitMap.Canvas.Pixels[X + DX, Y + DY] = Subset.DeltaRiverColor) then Result := True;
-      Break;
+      Exit;
     end;
 end;
 
@@ -3951,27 +3947,28 @@ begin
     begin
       for X := 0 to Image.Width - 1 do
         for Y := 0 to Image.Height - 1 do
-          if (StartX = -1) and (StartY = -1) and (Pixels[X, Y] = UnrecognizedColor) and
-            (EmptyPointsCount(X, Y, Image) = 0) and (CheckedPointsCount(X, Y, Image) > 0) then
-          begin
-            StartX := X;
-            StartY := Y;
-          end;
-      for X := 0 to Image.Width - 1 do
-        for Y := 0 to Image.Height - 1 do
-          if (StartX = -1) and (StartY = -1) and (EmptyPointsCount(X, Y, Image) = 0) and (Pixels[X, Y] = UnrecognizedColor) and
-             (StartX = -1) and (StartY = -1) then
-          begin
-            Neighbours := 0;
-            for DX := -1 to 1 do
-              for DY := -1 to 1 do
-                if Pixels[X + DX, Y + DY] = UnrecognizedColor then Inc(Neighbours);
-            if Neighbours = 2 then
+          if (StartX = -1) and (StartY = -1) then
+            if (Pixels[X, Y] = UnrecognizedColor) and (EmptyPointsCount(X, Y, Image) = 0) and (CheckedPointsCount(X, Y, Image) > 0) then
             begin
               StartX := X;
               StartY := Y;
             end;
-          end;
+      for X := 0 to Image.Width - 1 do
+        for Y := 0 to Image.Height - 1 do
+          if (StartX = -1) and (StartY = -1) then
+            if (EmptyPointsCount(X, Y, Image) = 0) and (Pixels[X, Y] = UnrecognizedColor) then
+              if (StartX = -1) and (StartY = -1) then
+              begin
+                Neighbours := 0;
+                for DX := -1 to 1 do
+                  for DY := -1 to 1 do
+                    if Pixels[X + DX, Y + DY] = UnrecognizedColor then Inc(Neighbours);
+                if Neighbours = 2 then
+                begin
+                  StartX := X;
+                  StartY := Y;
+                end;
+              end;
       for X := 0 to Image.Width - 1 do
         for Y := 0 to Image.Height - 1 do
           if Pixels[X, Y] = UnrecognizedColor then Pixels[X, Y] := RiverColor;
@@ -3981,16 +3978,18 @@ end;
 
 procedure TXGlobalMapGenerator.FindRiverKeyPoints;
 var
-  X, Y, UnusedCoordinate: Integer;
+  X, Y, Column, Row, UnusedCoordinate: Integer;
   Found, Trimmed, Moved, Reached: Boolean;
   UnusedIndex, I, J, K, L, Traced: Integer;
-  PixelX, PixelY, PreviousX, PreviousY: Integer;
+  PixelX, PixelY, PreviousY: Integer;
   TerrainWidth, TerrainHeight, Neighbours, UnusedCount, Branches: Integer;
-  Radius, FirstPoint, SeedCount, PixelColor, PreviousColor: Integer;
+  Radius, FirstPoint, SeedCount: Integer;
+  PixelColor: Integer;
+  // The editor stores the previous pixel color even though it never reads it back.
+  PreviousColor: Integer;
   Travelled: Single;
   RiverSet: TXRiverDecalSet;
-  Point, Other: TXRiverKeyPoint;
-  UnusedPoint: TXRiverKeyPoint;
+  Point, Other, UnusedPoint: TXRiverKeyPoint;
   Offset: TAffineVector;
 begin
   Radius := 3;
@@ -4006,25 +4005,25 @@ begin
 
       Found := True;
       // The temporary Y coordinate carries the river color used to choose decals.
-      for X := 0 to BitMap.Width - 1 do
-        for Y := 0 to BitMap.Height - 1 do
-          if IsRiverPixel(X, Y) and (GetRiverPixelCount(X, Y) > 2) and not IsPixelInCorner(X, Y) then
+      for Column := 0 to BitMap.Width - 1 do
+        for Row := 0 to BitMap.Height - 1 do
+          if IsRiverPixel(Column, Row) and (GetRiverPixelCount(Column, Row) > 2) and not IsPixelInCorner(Column, Row) then
           begin
             Found := True;
             if Found then
             begin
               Point := RiverKeyPoints.AddRiverKeyPoint;
-              Point.SetPosition(AffineVectorMake(X * MapWidth / BitMap.Width, BitMap.Canvas.Pixels[X, Y],
-                Y * MapHeight / BitMap.Height));
+              Point.SetPosition(AffineVectorMake(Column * MapWidth / BitMap.Width, BitMap.Canvas.Pixels[Column, Row],
+                Row * MapHeight / BitMap.Height));
             end;
           end;
-      for X := 0 to BitMap.Width - 1 do
-        for Y := 0 to BitMap.Height - 1 do
-          if IsRiverPixel(X, Y) and (GetRiverPixelCount(X, Y) = 1) then
+      for Column := 0 to BitMap.Width - 1 do
+        for Row := 0 to BitMap.Height - 1 do
+          if IsRiverPixel(Column, Row) and (GetRiverPixelCount(Column, Row) = 1) then
           begin
             Point := RiverKeyPoints.AddRiverKeyPoint;
-            Point.SetPosition(AffineVectorMake(X * MapWidth / BitMap.Width, BitMap.Canvas.Pixels[X, Y],
-              Y * MapHeight / BitMap.Height));
+            Point.SetPosition(AffineVectorMake(Column * MapWidth / BitMap.Width, BitMap.Canvas.Pixels[Column, Row],
+              Row * MapHeight / BitMap.Height));
           end;
 
       SeedCount := RiverKeyPoints.Count;
@@ -4092,7 +4091,7 @@ begin
         end;
         if not Found then Break;
 
-        PreviousX := PixelX;
+        X := PixelX;
         PreviousY := PixelY;
         PreviousColor := PixelColor;
         Reached := False;
@@ -4105,13 +4104,13 @@ begin
             for J := -1 to 1 do
               if not Moved then
                 if not Reached then
-                  if ((I <> 0) or ((J <> 0) and ((PixelX + I <> PreviousX) or (PixelY + J <> PreviousY)))) and
+                  if ((I <> 0) or ((J <> 0) and ((PixelX + I <> X) or (PixelY + J <> PreviousY)))) and
                      IsRiverPixel(PixelX + I, PixelY + J) then
                   begin
                     Neighbours := GetRiverPixelCount(PixelX + I, PixelY + J);
                     if (Neighbours = 2) or ((Neighbours = 3) and IsPixelInCorner(PixelX + I, PixelY + J)) then
                     begin
-                      PreviousX := PixelX;
+                      X := PixelX;
                       PreviousY := PixelY;
                       PixelX := PixelX + I;
                       PixelY := PixelY + J;
@@ -4130,7 +4129,7 @@ begin
                         Point := Other;
                         Travelled := 0;
                       end;
-                      BitMap.Canvas.Pixels[PreviousX, PreviousY] := BgColor;
+                      BitMap.Canvas.Pixels[X, PreviousY] := BgColor;
                     end
                     else if (Neighbours > 3) or (Neighbours = 1) or
                             ((Neighbours = 3) and not IsPixelInCorner(PixelX + I, PixelY + J)) then
@@ -4204,14 +4203,17 @@ end;
 
 procedure TXGlobalMapGenerator.GenerateRivers;
 var
+  FirstStart, FirstDelta, LastStart, LastDelta: Boolean;
+  Radius, I, J, DecalIndex, ColorIndex: Integer;
+  Pending, Found: Boolean;
+  // Unused scan locals inferred from the stack layout and FindRiverKeyPoints.
+  X, Y, K, L, PixelX, PixelY: Integer;
+  TerrainWidth, TerrainHeight, Neighbours, Branches: Integer;
+  Travelled, BestAngle: Single;
   RiverSet: TXRiverDecalSet;
   Previous, Current, First: TXRiverKeyPoint;
-  Radius, I, J, DecalIndex, ColorIndex, HighestColor: Integer;
-  Pending, Found, FirstStart, FirstDelta, LastStart, LastDelta: Boolean;
-  UnreferencedRiverValue: array[0..3] of Byte;
-  BestAngle: Single;
-  UnreferencedRiverVector: TAffineVector;
-  Direction, OtherDirection: TAffineVector;
+  HighestColor: Integer;
+  Offset, Direction, OtherDirection: TAffineVector;
 begin
   TLog('Adding rivers...');
   Radius := 3;
@@ -4338,10 +4340,10 @@ begin
   for I := -OSWGeometry.Floor(Radius) to OSWGeometry.Floor(Radius) do
     for J := -OSWGeometry.Floor(Radius) to OSWGeometry.Floor(Radius) do
       if IsInRange(X + I, 1, MapWidth - 1) and IsInRange(Y + J, 1, MapHeight - 1) and
-         (Sqr(I) + Sqr(J) < Radius * Radius) then
-        HeightMap[X + I, Y + J] := (HeightMap[X + I - 1, Y + J] + HeightMap[X + I + 1, Y + J] +
-          HeightMap[X + I, Y + J - 1] + HeightMap[X + I, Y + J + 1]) * Factor * 0.25 +
-          (1 - Factor) * HeightMap[X + I, Y + J];
+         (Sqr(I) + Sqr(J) < Sqr(Radius)) then
+        HeightMap[X + I, Y + J] := (1 - Factor) * HeightMap[X + I, Y + J] +
+          (HeightMap[X + I - 1, Y + J] + HeightMap[X + I + 1, Y + J] +
+           HeightMap[X + I, Y + J - 1] + HeightMap[X + I, Y + J + 1]) * Factor / 4;
 end;
 
 procedure TXGlobalMapGenerator.SmoothWaterLine;
@@ -4359,7 +4361,7 @@ end;
 
 procedure TXGlobalMapGenerator.BuildTownConnections;
 var
-  I, J, FromIndex, ToIndex, FromNode, ToNode: Integer;
+  I, J, FromNode, ToNode, FromIndex, ToIndex: Integer;
   Nearest: Single;
 begin
   if TownTrackNodes.Count < 2 then Exit;
@@ -4425,12 +4427,14 @@ function TXGlobalMapGenerator.CheckWater(First, Last: TAffineVector): Boolean;
 const
   HalfTile = 1 / 2;
 var
-  WaterTiles, TotalTiles, X, Y: Integer;
+  X, Y: Integer;
   OtherHit, Hit: TAffineVector;
   EdgeA, EdgeB, EdgeC, A, B, C, InitialA, InitialB, InitialC: array[0..1] of Single;
   Position, Step, Direction: TAffineVector;
-  Coordinate, DX, DZ: Single;
+  Coordinate: Single;
   Missed: Boolean;
+  WaterTiles, TotalTiles: Integer;
+  DX, DZ: Single;
 
   function MySign(Value: Single): Single;
   begin
@@ -4448,10 +4452,10 @@ begin
   DX := MySign(Direction[0]);
   DZ := MySign(Direction[2]);
   A[0] := -DX * HalfTile;
-  A[1] := DZ * HalfTile;
-  B[0] := DX * HalfTile;
-  B[1] := DZ * HalfTile;
-  C[0] := DX * HalfTile;
+  A[1] := HalfTile * DZ;
+  B[0] := HalfTile * DX;
+  B[1] := HalfTile * DZ;
+  C[0] := HalfTile * DX;
   C[1] := -DZ * HalfTile;
   InitialA := A;
   InitialB := B;
@@ -4485,14 +4489,14 @@ end;
 
 procedure TXGlobalMapGenerator.PutMainRoads;
 var
+  First, Last: TXTrackNode;
   I, J: Integer;
   Road: TXDecalSet;
+  FirstBuilt, RoadBuilt, LastBuilt: Boolean;
   Bridge: TXBridgeInfo;
   Subset: TXRiverDecalSubset;
   Attempt: Integer;
-  First, Last: TXTrackNode;
   Direction, Position: TAffineVector;
-  RoadBuilt, FirstBuilt, LastBuilt: Boolean;
 begin
   TLog('Generating main roads...');
   Road := GetDecalSetManager.DecalSetList.GetDecalSetByName(TownRoadName);
@@ -4523,16 +4527,16 @@ begin
             if VectorDotProduct(Direction, VectorSubtract(First.Position, Bridge.Position)) < 0 then NegateVector(Direction);
             Subset := GetDecalSetManager.RiverDecalSetList.GetRiverDecalSet(0).GetRiverDecalSubset(Bridge.RiverSubsetIndex);
             TownPositionsList.Clear;
-            Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size * 0.5 -
-              Road.Scale * Road.EndDecalInfo.Decal.Height * 0.5));
+            Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size / 2 -
+              Road.EndDecalInfo.Decal.Height * Road.Scale / 2));
             TownPositionsList.Add(Position);
             TownPositionsList.Add(First.Position);
             FirstBuilt := GetDecalSetManager.BuildConnectionsAndBridges(TownRoadName, TownPositionsList, nil, nil, Direction,
               False, True, StraightRoadDistance, False);
             NegateVector(Direction);
             TownPositionsList.Clear;
-            Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size * 0.5 -
-              Road.Scale * Road.EndDecalInfo.Decal.Height * 0.5));
+            Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size / 2 -
+              Road.EndDecalInfo.Decal.Height * Road.Scale / 2));
             TownPositionsList.Add(Position);
             TownPositionsList.Add(Last.Position);
             LastBuilt := GetDecalSetManager.BuildConnectionsAndBridges(TownRoadName, TownPositionsList, nil, nil, Direction,
@@ -4555,13 +4559,13 @@ end;
 procedure TXGlobalMapGenerator.PutAdditionalRoads;
 var
   I, J, K, L: Integer;
+  Distance, X, Z: Single;
   Road: TXDecalSet;
+  Allowed, FirstBuilt, Connected, RoadBuilt, LastBuilt: Boolean;
   Bridge: TXBridgeInfo;
   Subset: TXRiverDecalSubset;
   Attempt: Integer;
-  Distance, X, Z: Single;
   A, B, C, D, Direction, Position: TAffineVector;
-  Connected, Allowed, RoadBuilt, FirstBuilt, LastBuilt: Boolean;
 begin
   TLog('Generating additional roads...');
   Road := GetDecalSetManager.DecalSetList.GetDecalSetByName(TownRoadName);
@@ -4648,16 +4652,16 @@ begin
                     if VectorDotProduct(Direction, VectorSubtract(TownTrackNodes.GetTrackNode(I).Position, Bridge.Position)) < 0 then NegateVector(Direction);
                     Subset := GetDecalSetManager.RiverDecalSetList.GetRiverDecalSet(0).GetRiverDecalSubset(Bridge.RiverSubsetIndex);
                     TownPositionsList.Clear;
-                    Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size * 0.5 -
-                      Road.Scale * Road.EndDecalInfo.Decal.Height * 0.5));
+                    Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size / 2 -
+                      Road.EndDecalInfo.Decal.Height * Road.Scale / 2));
                     TownPositionsList.Add(Position);
                     TownPositionsList.Add(TownTrackNodes.GetTrackNode(I).Position);
                     FirstBuilt := GetDecalSetManager.BuildConnectionsAndBridges(TownRoadName, TownPositionsList, nil, nil, Direction,
                       False, True, StraightRoadDistance, False);
                     RotateVectorAroundY(Direction, Pi);
                     TownPositionsList.Clear;
-                    Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size * 0.5 -
-                      Road.Scale * Road.EndDecalInfo.Decal.Height * 0.5));
+                    Position := VectorAdd(Bridge.Position, VectorScale(Direction, Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size / 2 -
+                      Road.EndDecalInfo.Decal.Height * Road.Scale / 2));
                     TownPositionsList.Add(Position);
                     TownPositionsList.Add(TownTrackNodes.GetTrackNode(J).Position);
                     LastBuilt := GetDecalSetManager.BuildConnectionsAndBridges(TownRoadName, TownPositionsList, nil, nil, Direction,
@@ -4698,8 +4702,8 @@ end;
 procedure TXGlobalMapGenerator.AddVillageRoads;
 var
   I, J, Start, CurrentTown, NextTown: Integer;
-  Road: TXDecalSet;
   Parent: TXTown;
+  Road: TXDecalSet;
   FirstDirection, LastDirection: TAffineVector;
   UnreferencedRoadLocals: array[0..23] of Byte;
 begin
@@ -4820,9 +4824,9 @@ end;
 
 procedure TXGlobalMapGenerator.PutRoadPatternMap;
 var
+  X0, X1, Y0, Y1, Lo, Hi: Single;
   I, X, Y: Integer;
   Decal: TXDecal;
-  X0, X1, Y0, Y1, Lo, Hi: Single;
   Direction: TAffineVector;
 begin
   with TXProject(Project).Resource.DecalManager do
@@ -4830,10 +4834,10 @@ begin
     begin
       Decal := GetDecal(I);
       Direction := VectorRotateAroundY(Decal.Direction.AsAffineVector, DegToRad(Decal.TexRollAngle));
-      X0 := VectorSubtract(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height * 0.5))[0];
-      X1 := VectorAdd(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height * 0.5))[0];
-      Y0 := VectorSubtract(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height * 0.5))[2];
-      Y1 := VectorAdd(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height * 0.5))[2];
+      X0 := VectorSubtract(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height / 2))[0];
+      X1 := VectorAdd(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height / 2))[0];
+      Y0 := VectorSubtract(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height / 2))[2];
+      Y1 := VectorAdd(Decal.Position.AsAffineVector, VectorScale(Direction, Decal.ScaleFactor[0] * Decal.Height / 2))[2];
       Lo := MinFloat(X0, X1);
       Hi := MaxFloat(X0, X1);
       X0 := Lo;
@@ -4872,14 +4876,15 @@ end;
 
 procedure TXGlobalMapGenerator.SaveDataToOutputStream(Stream: TStream);
 var
+  J, K: Integer;
+  GroupNode, ChildNode, TownListNode, TownNode: TOSWParserStruct;
   Parser: TOSWParserEx;
-  Section, TownListNode, TownNode, GroupNode, ChildNode: TOSWParserStruct;
-  I, J, K: Integer;
+  I: Integer;
 begin
   if not Assigned(Stream) then Exit;
   Parser := TOSWParserEx.Create;
-  Section := Parser.AddSection(nil, '', '', '');
-  TownListNode := Section.AddChild('Towns');
+  TownListNode := Parser.AddSection(nil, '', '', '');
+  TownListNode := TownListNode.AddChild('Towns');
   for I := 0 to Fractions.Count - 1 do
     for J := 0 to Fractions.GetFraction(I).Towns.Count - 1 do
       with Fractions.GetFraction(I).Towns.GetTown(J) do

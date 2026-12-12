@@ -107,19 +107,19 @@ type
     MouseRotateFactor: Single; // @offset $04
   end;
 
-  TXBrushData = class(TObject) // @size $98
+  TXBrushData = class(TObject) // @size $A0
   public
     Name: AnsiString; // @offset $04
-    Terrain: TXTerrainBrush; // @offset $08
-    Color: TXBrushColorPaint; // @offset $1C
-    Strength: Single; // @offset $30
-    Decal: TXBrushDecalPaint; // @offset $34
-    Pattern: TXBrushPatternPaint; // @offset $44
-    GameObject: TXEventGameObject; // @offset $48
-    BrushType: TXBrushType; // @offset $94
-    FirstHeight: Boolean; // @offset $95
-    FirstSurface: Boolean; // @offset $96
-    HeightMode: TXBrushHeight; // @offset $97
+    BrushType: TXBrushType; // @offset $08
+    Terrain: TXTerrainBrush; // @offset $0C
+    FirstHeight: Boolean; // @offset $20
+    FirstSurface: Boolean; // @offset $21
+    Color: TXBrushColorPaint; // @offset $24
+    HeightMode: TXBrushHeight; // @offset $38
+    Strength: Single; // @offset $3C
+    Decal: TXBrushDecalPaint; // @offset $40
+    Pattern: TXBrushPatternPaint; // @offset $50
+    GameObject: TXEventGameObject; // @offset $54
   end;
 
   TXEditManager = class(TObject) // @size $2F0

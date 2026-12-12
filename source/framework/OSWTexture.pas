@@ -5271,8 +5271,8 @@ end;
 
 function TOSWMaterial.SaveToStruct(Node: TOSWParserStruct): Boolean;
 var
-  Name: AnsiString;
   Options: TOSWParserStruct;
+  Name: AnsiString;
   Option: TMaterialOption;
   Flag: Boolean;
 begin

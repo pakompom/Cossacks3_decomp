@@ -865,24 +865,30 @@ end;
 
 { @routine $774388 TXMiniMap_Destroy }
 destructor TXMiniMap.Destroy;
+{$IFNDEF EDITOR}
 var
   SavedIgnore: Boolean;
+{$ENDIF}
 begin
   FFrustumLine.Free;
   Material.GetTexture.DestroyHandles;
+{$IFNDEF EDITOR}
   if GLVendor = dglATI then
   begin
     vUseDeleteContext := False;
     SavedIgnore := GetIgnoreContextActivationFailures;
     SetIgnoreContextActivationFailures(True);
   end;
+{$ENDIF}
   FFramebuffer.Free;
   FMemoryViewer.Free;
+{$IFNDEF EDITOR}
   if GLVendor = dglATI then
   begin
     SetIgnoreContextActivationFailures(SavedIgnore);
     vUseDeleteContext := True;
   end;
+{$ENDIF}
   FPrimitiveCollection.Free;
   FPrimitives.CleanFree;
   FAvailablePrimitiveIndices.Free;

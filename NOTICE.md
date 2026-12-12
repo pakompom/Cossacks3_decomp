@@ -5,10 +5,10 @@ It is unaffiliated with the game's developers or publisher and grants no rights
 to the original game or its assets.
 
 The MIT license covers original project-authored tooling, tests, documentation
-and the root files listed in `LICENSE`. Recovered source in `source/`, binary
-reference material in `reference/`, and third-party code in `vendor/` retain
-their respective rights. Existing source headers, attribution and license files
-continue to apply.
+and the root files listed in `LICENSE`. Recovered source and resources in
+`source/` and `companions/`, binary reference material in `reference/`,
+and third-party code in `vendor/` retain their respective rights. Existing
+source headers, attribution and license files continue to apply.
 
 The reconstruction uses GLScene-derived OSW code, FastMM4, Fastcode, SynEdit,
 TntUnicode, JEDI/Clootie DirectX headers, TRegExpr, audio bindings and lNet.

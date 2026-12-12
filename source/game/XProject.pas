@@ -944,10 +944,13 @@ end;
 
 { @routine $711518 TXProject_LoadFromEngineIniStruct }
 procedure TXProject.LoadFromEngineIniStruct(Node: TOSWParserStruct);
+{$IFNDEF EDITOR}
 var
   ScreenMode: Integer;
+{$ENDIF}
 begin
   if Node = nil then Exit;
+  {$IFNDEF EDITOR}
   if (Node.ReadAsInteger('ScreenResolution.Width', 0) <= 0) or (Node.ReadAsInteger('ScreenResolution.Height', 0) <= 0) then
     ScreenMode := 0
   else
@@ -955,6 +958,7 @@ begin
       Node.ReadAsInteger('ScreenResolution.Height', 0), 32, Node.ReadAsInteger('ScreenResolution.Frequency', 0));
   {$IFNDEF LINUX}
   FViewer.FFullScreenViewer.SetScreenMode(ScreenMode);
+  {$ENDIF}
   {$ENDIF}
   FGameManager.LoadFromIniStruct(Node.GetChild('GameManager'));
   FRenderer.Tree.SetHDRType(StringToHDRType(Node.ReadAsString('HDRType', '')));
@@ -991,9 +995,11 @@ end;
 procedure TXProject.SaveToEngineIniStruct(Node: TOSWParserStruct);
 begin
   if Node = nil then Exit;
+  {$IFNDEF EDITOR}
   Node.WriteAsInteger('ScreenResolution.Width', FViewer.FFullScreenViewer.FWidth);
   Node.WriteAsInteger('ScreenResolution.Height', FViewer.FFullScreenViewer.FHeight);
   Node.WriteAsInteger('ScreenResolution.Frequency', FViewer.FFullScreenViewer.FFrequency);
+  {$ENDIF}
   FGameManager.SaveToIniStruct(Node.AddChild('GameManager'));
   Node.WriteAsString('HDRType', HDRTypeToString(FRenderer.Tree.FHDRType));
   Node.WriteAsBoolean('DOFEnable', FRenderer.Tree.FDOFEnable);
@@ -2849,14 +2855,17 @@ end;
 
 { @routine $717B9C TXProject_SwitchToDisplayMode }
 procedure TXProject.SwitchToDisplayMode(Mode: TXDisplayMode);
+{$IFNDEF EDITOR}
 var
   RestoreBounds: Boolean;
   Resize: TNotifyEvent;
+{$ENDIF}
 begin
   if (FViewer <> nil) and (FViewer.GetForm <> nil) then
   begin
     if (Mode <> dmUndef) and (Mode <> Resources.FDisplayMode) then
     begin
+      {$IFNDEF EDITOR}
       Resize := TForm(FViewer.GetForm).OnResize;
       TForm(FViewer.GetForm).OnResize := nil;
       FViewer.SetHandle(0);
@@ -2892,6 +2901,7 @@ begin
       TForm(FViewer.GetForm).OnResize := Resize;
       Resize(FViewer.GetForm);
       if FRenderer <> nil then FRenderer.Tree.PHDR.ReallocationNeeded;
+      {$ENDIF}
     end;
     Resources.FDisplayMode := Mode;
   end;

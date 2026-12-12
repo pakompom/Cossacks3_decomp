@@ -788,29 +788,30 @@ begin
     Stream.Read(Height, SizeOf(Height));
     Stream.Read(TileCells, SizeOf(TileCells));
     Stream.Read(CellSize, SizeOf(CellSize));
-    if (FWidth = Width) and (FHeight = Height) then
-    begin
-      for Row := 0 to FWorld.Height - 1 do
-        for Column := 0 to FWorld.Width - 1 do
-        begin
-          Stream.Read(Priority, SizeOf(Priority));
-          FWorld.Cells[Row, Column].Priority := Priority;
-        end;
-      FWorld.PathGridDirty := True;
-      GetTerrain.LoadAsBinary(Stream, False);
-      FWorld.UpdateMapData(Self);
-      FWorld.RecalcAllQuadTrees;
-      SavedSeason.LoadAsBinary(Stream);
-      FSeasonSet.FSeasonSetLibrary.GetSet(SavedSeason.FName).SetDefaultIndex(SavedSeason.DefaultIndex);
-      SetSeasonSet(FSeasonSet.FSeasonSetLibrary.GetSet(SavedSeason.FName));
-      GetTerrain.SetTerrainSet(FSeasonSet.GetDefaultSeason);
-      FSeasonSet.FTerrainSetLibrary.CliffLibrary.Unload;
-      GetTerrain.Update;
-      FDecalManager.LoadFromBinStream(Stream);
-      WaterManager.LoadFromBinStream(Stream);
-      if (GetRenderTree <> nil) and (GetRenderTree.Scene <> nil) then
-        GetRenderTree.Scene.EndUpdate;
-    end;
+    if Width = FWidth then
+      if Height = FHeight then
+      begin
+        for Row := 0 to FWorld.Height - 1 do
+          for Column := 0 to FWorld.Width - 1 do
+          begin
+            Stream.Read(Priority, SizeOf(Priority));
+            FWorld.Cells[Row, Column].Priority := Priority;
+          end;
+        FWorld.PathGridDirty := True;
+        GetTerrain.LoadAsBinary(Stream, False);
+        FWorld.UpdateMapData(Self);
+        FWorld.RecalcAllQuadTrees;
+        SavedSeason.LoadAsBinary(Stream);
+        FSeasonSet.FSeasonSetLibrary.GetSet(SavedSeason.FName).SetDefaultIndex(SavedSeason.DefaultIndex);
+        SetSeasonSet(FSeasonSet.FSeasonSetLibrary.GetSet(SavedSeason.FName));
+        GetTerrain.SetTerrainSet(FSeasonSet.GetDefaultSeason);
+        FSeasonSet.FTerrainSetLibrary.CliffLibrary.Unload;
+        GetTerrain.Update;
+        FDecalManager.LoadFromBinStream(Stream);
+        WaterManager.LoadFromBinStream(Stream);
+        if (GetRenderTree <> nil) and (GetRenderTree.Scene <> nil) then
+          GetRenderTree.Scene.EndUpdate;
+      end;
     SeekToEndOfStrStream(Stream, 'TerrainMapEnd');
   end;
   SavedSeason.Destroy;

@@ -2123,7 +2123,7 @@ begin
     Lines.Free;
     if not Result then
     begin
-      eLog('Parser load error: line %d', [FErrorLine]);
+      {$IFNDEF FILE_LOG_ONLY}eLog('Parser load error: line %d', [FErrorLine]){$ENDIF};
       Clear;
     end;
   end;

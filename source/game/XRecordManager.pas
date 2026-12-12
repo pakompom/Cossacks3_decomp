@@ -125,7 +125,7 @@ var
 
 implementation
 
-uses XTypes, XAnimation, XDScriptMisc, XProject, XMath, debug, XGameObjectsGrid, SysUtils, XGui, XDateTimeManager, XWallConstructor, XCastleCollection, OSWMisc, XSpacePartition, OSWApplicationFileIO;
+uses {$IFDEF EDITOR}Controls, {$ENDIF}XTypes, XAnimation, XDScriptMisc, XProject, XMath, debug, XGameObjectsGrid, SysUtils, XGui, XDateTimeManager, XWallConstructor, XCastleCollection, OSWMisc, XSpacePartition, OSWApplicationFileIO;
 
 { @routine $731E5C TXRecordManager_RequestToDestroy }
 procedure TXRecordManager.RequestToDestroy(GameObject: TXGameObject);
@@ -210,12 +210,17 @@ label
 var
   I, ObjectCount: Integer;
   Packet: TXPackage;
+  {$IFNDEF EDITOR}
   Pending: TPersistentObjectList;
+  {$ELSE}
+  State: TXDWSState;
+  OriginalDebugger: Boolean;
+  {$ENDIF}
   Obj: TXGameObject;
   UseNullIndex: Boolean;
   Space: TXSpacePartition;
   Objects: TPersistentObjectList;
-  UnusedManaged: WideString; // Delphi retains an empty cleanup. Its original managed type is unknown.
+  Breakpoints: TXBreakpoints;
 begin
   FRecordedAnimationSeed := AnimationRandomKey;
   if FGameMode = rgmLan then
@@ -245,10 +250,14 @@ begin
       FWriter.MakePackage(1200);
     NextQueued:
       FReplayPass := rmFrameEnd;
+      {$IFDEF EDITOR}
+      if FQueuedPackages.Count > 0 then
+      {$ELSE}
       Pending := FQueuedPackages;
       if Pending.Count > 0 then
+      {$ENDIF}
       begin
-        Packet := TXPackage(Pending.Get(0));
+        Packet := TXPackage({$IFDEF EDITOR}FQueuedPackages[0]{$ELSE}Pending.Get(0){$ENDIF});
         FQueuedPackages.Delete(0);
         ActionExecutePackage(Packet);
         if not StorePackage(TXPackageWriter(Packet)) then
@@ -290,25 +299,65 @@ begin
   Objects := Space.FUniqueObjects;
   UseNullIndex := Space.FUseUniqNullIndex;
   ObjectCount := Objects.Count;
-  for I := ObjectCount - 1 downto 0 do
-    if Objects.List^[I] = nil then
-    begin
-      if (I > 0) and UseNullIndex then Space.FUniqNullIndex := I;
-    end
-    else
-    begin
-      Obj := TXGameObject(Objects.List^[I]);
-      if gotuTagStates in Obj.FStateChanges then
+  {$IFDEF EDITOR}
+  try
+  {$ENDIF}
+    for I := ObjectCount - 1 downto 0 do
+      if Objects.List^[I] = nil then
       begin
-        AnimationSetRandomKey(FRecordedAnimationSeed + I);
-        Obj.TagStatesChangedExecuteState;
+        if (I > 0) and UseNullIndex then Space.FUniqNullIndex := I;
+      end
+      else
+      begin
+        Obj := TXGameObject(Objects.List^[I]);
+        if gotuTagStates in Obj.FStateChanges then
+        begin
+          AnimationSetRandomKey(FRecordedAnimationSeed + I);
+          Obj.TagStatesChangedExecuteState;
+          Obj.FPrevStatesTag := Obj.FStatesTagDirect;
+          if gotuNeedToRecord in Obj.FStateChanges then
+            Obj.FStateChanges := Obj.FStateChanges - [gotuTagStates]
+          else
+            Obj.FStateChanges := [];
+        end;
+      end;
+  {$IFDEF EDITOR}
+  except
+    if Assigned(Obj) and (debug._Assert(Format('OnException: EndFrame: TagStatesChangedExecuteState(%d)',
+      [Obj.FUniqueID])) = mrYes) then
+    begin
+      AnimationSetRandomKey(FRecordedAnimationSeed + I);
+      if Obj.GetStateMachine <> nil then
+        State := TXDWSState(Obj.GetStateMachine.GetStates(Obj.FObjectData.FStateMachine.GetTagChangedStateIndex))
+      else
+        State := nil;
+      if Assigned(State) then
+      begin
+        OriginalDebugger := State.GetDebugger;
+        State.SetDebugger(True);
+        if State.FBreakpoints = nil then
+        begin
+          SetLength(Breakpoints, 1);
+          Breakpoints[High(Breakpoints)] := 0;
+          State.FBreakpoints := Breakpoints;
+        end
+        else
+          Breakpoints := nil;
+        try
+          Obj.TagStatesChangedExecuteState;
+        except
+        end;
         Obj.FPrevStatesTag := Obj.FStatesTagDirect;
         if gotuNeedToRecord in Obj.FStateChanges then
           Obj.FStateChanges := Obj.FStateChanges - [gotuTagStates]
         else
           Obj.FStateChanges := [];
+        State.SetDebugger(OriginalDebugger);
+        if Breakpoints <> nil then State.FBreakpoints := nil;
       end;
     end;
+  end;
+  {$ENDIF}
   if FGameMode = rgmReplay then
   begin
     if FRecordPackages.Count > FRecordPackagesCursor then
@@ -390,84 +439,82 @@ var
   Tag: TXRecordManagerAction;
 begin
   Result := True;
-  if (FGameMode <> rgmEdit) and FRecordEnabled and FRecordGroupEnabled then
+  if (FGameMode = rgmEdit) or not FRecordEnabled or not FRecordGroupEnabled then Exit;
+  if FGameMode = rgmReplay then
+    Result := FReplayPass = rmFrameEnd
+  else
   begin
-    if FGameMode = rgmReplay then
-      Result := FReplayPass = rmFrameEnd
+    if FGameMode = rgmLan then
+    begin
+      if FGameState <> lgsPlaying then
+      begin
+        Result := True;
+        Exit;
+      end;
+      if not (FMode in [lmOpenServer, lmCloseServer]) then
+      begin
+        Result := FReplayPass = rmFrameEnd;
+        Exit;
+      end;
+    end
+    else
+      {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
+    if Group.FFormationChanged then
+      ActionRecordGroupFormation(Group);
+    Tag := rmaGroupPosition;
+    FWriter.WriteBuffer(Tag, SizeOf(Tag));
+    ActionWriteGroup(FWriter, Group);
+    FWriter.WriteInt24(TXPlayer(Group.GetPlayer).FRandomSeed);
+    if FOptimizedPackage > 0 then
+    begin
+      FWriter.WritePackedVector(Group.Position, FPackedMinimum, FPackedMaximum);
+      FWriter.WritePackedVector(Group.Direction, FPackedMinimum, FPackedMaximum);
+      FWriter.WritePackedVector(Group.TargetPosition, FPackedMinimum, FPackedMaximum);
+      FWriter.WritePackedVector(Group.TargetDirection, FPackedMinimum, FPackedMaximum);
+      FWriter.WritePackedFloat(Group.FAngle, FPackedMinimum, FPackedMaximum);
+    end
     else
     begin
-      if FGameMode = rgmLan then
+      FWriter.WriteVector(Group.Position);
+      FWriter.WriteVector(Group.Direction);
+      FWriter.WriteVector(Group.TargetPosition);
+      FWriter.WriteVector(Group.TargetDirection);
+      FWriter.WriteFloat(Group.FAngle);
+    end;
+    FWriter.BeginWriteBitFields;
+    FWriter.WriteBit(Group.FDesignTime);
+    FWriter.WriteBit(Group.FMakeCollectingPoints);
+    FWriter.WriteBit(Group.FSmoothPointsStart);
+    FWriter.WriteBit(Group.FSmoothPointsEnd);
+    FWriter.WriteBit(Group.FUseArrowAngle);
+    FWriter.WriteBit(Group.FCircular);
+    FWriter.WriteBit(Group.CircularBuilded);
+    FWriter.WriteBit(Group.FPermitWidthReflection);
+    FWriter.WriteBit(Group.FPermitHeightReflection);
+    FWriter.WriteBit(Group.FNearestPoint);
+    FWriter.WriteBit(Group.FAdditingMode);
+    FWriter.WriteBit(Group.FCCDirToPos);
+    FWriter.WriteBit(Group.FExtPointsBuild);
+    FWriter.EndWriteBitFields;
+    if FOptimizedPackage > 0 then
+    begin
+      if Group.FExtPointsBuild then
       begin
-        if FGameState <> lgsPlaying then
-        begin
-          Result := True;
-          Exit;
-        end;
-        if not (FMode in [lmOpenServer, lmCloseServer]) then
-        begin
-          Result := FReplayPass = rmFrameEnd;
-          Exit;
-        end;
-      end
-      else
-        debug.Assert(FGameMode = rgmSingle, '');
-      if Group.FFormationChanged then
-        ActionRecordGroupFormation(Group);
-      Tag := rmaGroupPosition;
-      FWriter.WriteBuffer(Tag, SizeOf(Tag));
-      ActionWriteGroup(FWriter, Group);
-      FWriter.WriteInt24(TXPlayer(Group.GetPlayer).FRandomSeed);
-      if FOptimizedPackage > 0 then
-      begin
-        FWriter.WritePackedVector(Group.Position, FPackedMinimum, FPackedMaximum);
-        FWriter.WritePackedVector(Group.Direction, FPackedMinimum, FPackedMaximum);
-        FWriter.WritePackedVector(Group.TargetPosition, FPackedMinimum, FPackedMaximum);
-        FWriter.WritePackedVector(Group.TargetDirection, FPackedMinimum, FPackedMaximum);
-        FWriter.WritePackedFloat(Group.FAngle, FPackedMinimum, FPackedMaximum);
-      end
-      else
-      begin
-        FWriter.WriteVector(Group.Position);
-        FWriter.WriteVector(Group.Direction);
-        FWriter.WriteVector(Group.TargetPosition);
-        FWriter.WriteVector(Group.TargetDirection);
-        FWriter.WriteFloat(Group.FAngle);
+        FWriter.WritePackedFloat(Group.FExtPointsAngle, FPackedMinimum, FPackedMaximum);
+        FWriter.WritePackedFloat(Group.FExtPointsMinDist, FPackedMinimum, FPackedMaximum);
+        FWriter.WritePackedFloat(Group.FExtPointsMaxDist, FPackedMinimum, FPackedMaximum);
       end;
-      FWriter.BeginWriteBitFields;
-      FWriter.WriteBit(Group.FDesignTime);
-      FWriter.WriteBit(Group.FMakeCollectingPoints);
-      FWriter.WriteBit(Group.FSmoothPointsStart);
-      FWriter.WriteBit(Group.FSmoothPointsEnd);
-      FWriter.WriteBit(Group.FUseArrowAngle);
-      FWriter.WriteBit(Group.FCircular);
-      FWriter.WriteBit(Group.CircularBuilded);
-      FWriter.WriteBit(Group.FPermitWidthReflection);
-      FWriter.WriteBit(Group.FPermitHeightReflection);
-      FWriter.WriteBit(Group.FNearestPoint);
-      FWriter.WriteBit(Group.FAdditingMode);
-      FWriter.WriteBit(Group.FCCDirToPos);
-      FWriter.WriteBit(Group.FExtPointsBuild);
-      FWriter.EndWriteBitFields;
-      if FOptimizedPackage > 0 then
+      FWriter.WritePackedVector(Target, FPackedMinimum, FPackedMaximum);
+    end
+    else
+    begin
+      if Group.FExtPointsBuild then
       begin
-        if Group.FExtPointsBuild then
-        begin
-          FWriter.WritePackedFloat(Group.FExtPointsAngle, FPackedMinimum, FPackedMaximum);
-          FWriter.WritePackedFloat(Group.FExtPointsMinDist, FPackedMinimum, FPackedMaximum);
-          FWriter.WritePackedFloat(Group.FExtPointsMaxDist, FPackedMinimum, FPackedMaximum);
-        end;
-        FWriter.WritePackedVector(Target, FPackedMinimum, FPackedMaximum);
-      end
-      else
-      begin
-        if Group.FExtPointsBuild then
-        begin
-          FWriter.WriteFloat(Group.FExtPointsAngle);
-          FWriter.WriteFloat(Group.FExtPointsMinDist);
-          FWriter.WriteFloat(Group.FExtPointsMaxDist);
-        end;
-        FWriter.WriteVector(Target);
+        FWriter.WriteFloat(Group.FExtPointsAngle);
+        FWriter.WriteFloat(Group.FExtPointsMinDist);
+        FWriter.WriteFloat(Group.FExtPointsMaxDist);
       end;
+      FWriter.WriteVector(Target);
     end;
   end;
 end;
@@ -499,7 +546,7 @@ begin
         end;
       end
       else
-        debug.Assert(FGameMode = rgmSingle, '');
+        {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
       Tag := rmaGroupAddTrack;
       FWriter.WriteBuffer(Tag, SizeOf(Tag));
       ActionWriteGroup(FWriter, Group);
@@ -534,7 +581,7 @@ begin
         end;
       end
       else
-        debug.Assert(FGameMode = rgmSingle, '');
+        {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
       Tag := rmaGroupClearTrack;
       FWriter.WriteBuffer(Tag, SizeOf(Tag));
       ActionWriteGroup(FWriter, Group);
@@ -569,7 +616,7 @@ begin
         end;
       end
       else
-        debug.Assert(FGameMode = rgmSingle, '');
+        {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
       Tag := rmaGroupDeleteTrack;
       FWriter.WriteBuffer(Tag, SizeOf(Tag));
       ActionWriteGroup(FWriter, Group);
@@ -605,7 +652,7 @@ begin
     end;
   end
   else
-    debug.Assert(FGameMode = rgmSingle, '');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   if Group.FFormationChanged then
     ActionRecordGroupFormation(Group);
   Tag := rmaGroupApply;
@@ -659,7 +706,7 @@ begin
     end;
   end
   else
-    debug.Assert(FGameMode = rgmSingle, '');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   if Group.FFormationChanged then
     ActionRecordGroupFormation(Group);
   Tag := rmaGroupApplyEx;
@@ -720,7 +767,7 @@ begin
     end;
   end
   else
-    debug.Assert(FGameMode = rgmSingle, '');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGroupGrid;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGroup(FWriter, Group);
@@ -767,7 +814,7 @@ begin
     end;
   end
   else
-    debug.Assert(FGameMode = rgmSingle, '');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGroupStretchBrush;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGroup(FWriter, Group);
@@ -831,7 +878,7 @@ begin
     end;
   end
   else
-    debug.Assert(FGameMode = rgmSingle, '');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGroupFormation;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGroup(FWriter, Group);
@@ -872,7 +919,7 @@ begin
     end;
   end
   else
-    debug.Assert(FGameMode = rgmSingle, '');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(FGameMode = rgmSingle, ''){$ENDIF};
   Tag := rmaGameObjectPoint;
   FWriter.WriteBuffer(Tag, SizeOf(Tag));
   ActionWriteGameObject(FWriter, GameObject);
@@ -957,7 +1004,7 @@ begin
   Result := False;
   if Assigned(FCustomWriter) then
   begin
-    debug.Assert(False, 'TXRecordManager.BeginCustomPackage in progress');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, 'TXRecordManager.BeginCustomPackage in progress'){$ENDIF};
     Exit;
   end;
   if (Machine = nil) or (Machine.FTagObjectByStateMachine = 0) then Exit;
@@ -1031,7 +1078,7 @@ begin
   Result := False;
   if Assigned(FCustomWriter) then
   begin
-    debug.Assert(False, 'TXRecordManager.BeginSynch in progress');
+    {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, 'TXRecordManager.BeginSynch in progress'){$ENDIF};
     Exit;
   end;
   if Assigned(Machine) and (Machine.FTagObjectByStateMachine <> 0) then
@@ -1195,7 +1242,7 @@ begin
       6: FCustomWriter.WriteFloat(gFloatRegister6);
       7: FCustomWriter.WriteFloat(gFloatRegister7);
     else
-      debug.Assert(False, '');
+      {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
     end;
   end;
 end;
@@ -1221,7 +1268,7 @@ begin
       6: FCustomWriter.WriteInteger(gIntRegister6);
       7: FCustomWriter.WriteInteger(gIntRegister7);
     else
-      debug.Assert(False, '');
+      {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
     end;
   end;
 end;
@@ -1247,7 +1294,7 @@ begin
       6: FCustomWriter.WriteString(gStringRegister6);
       7: FCustomWriter.WriteString(gStringRegister7);
     else
-      debug.Assert(False, '');
+      {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, ''){$ENDIF};
     end;
   end;
 end;
@@ -1968,13 +2015,16 @@ end;
 function TXRecordManager.ActionExecuteCustomPackage(Packet: TXPackage): Boolean;
 var
   PreviousReader: TXPackage;
+  {$IFDEF EDITOR}
+  PreviousPosition: Integer;
+  {$ENDIF}
   Group: TXGroup;
   Player: TXPlayer;
+  Index: Integer;
   GameObject: TXGameObject;
   Tag: TXRecordManagerObject;
-  Separator: TXRecordManagerCustAction;
   Machine: TXStateMachine;
-  Index: Integer;
+  Separator: TXRecordManagerCustAction;
 begin
   Result := False;
   Packet.ReadBuffer(Tag, SizeOf(Tag));
@@ -2011,7 +2061,31 @@ begin
   if not Packet.ReadBuffer(Separator, SizeOf(Separator)) or (Separator <> rmcaBegin) then Exit;
   PreviousReader := FCustomReader;
   FCustomReader := Packet;
-  Machine.ExecuteStateByIndex(Index);
+  {$IFDEF EDITOR}
+  try
+    PreviousPosition := FCustomReader.FReadPosition;
+  {$ENDIF}
+    Machine.ExecuteStateByIndex(Index);
+  {$IFDEF EDITOR}
+  except
+    FCustomReader.SetPosition(PreviousPosition);
+    if Tag = rmoGroup then
+      debug.Assert(Machine, Index, Format('OnException: ActionExecuteCustomPackage(rmoGroup, %s, %s)',
+        [Machine.StateNameByIndex(Index), Group.Name]))
+    else if Tag = rmoGameObject then
+      debug.Assert(Machine, Index, Format('OnException: ActionExecuteCustomPackage(rmoGameObject, %s, %d)',
+        [Machine.StateNameByIndex(Index), GameObject.FUniqueID]))
+    else if Tag = rmoPlayer then
+      debug.Assert(Machine, Index, Format('OnException: ActionExecuteCustomPackage(rmoPlayer, %s, %s)',
+        [Machine.StateNameByIndex(Index), Player.FCurrentPlayerName]))
+    else if Tag = rmoGui then
+      debug.Assert(Machine, Index, Format('OnException: ActionExecuteCustomPackage(rmoGui, %s)',
+        [Machine.StateNameByIndex(Index)]))
+    else if Tag = rmoMap then
+      debug.Assert(Machine, Index, Format('OnException: ActionExecuteCustomPackage(rmoMap, %s)',
+        [Machine.StateNameByIndex(Index)]));
+  end;
+  {$ENDIF}
   FCustomReader := PreviousReader;
   if not Packet.ReadBuffer(Separator, SizeOf(Separator)) or (Separator <> rmcaEnd) then Exit;
   Result := True;

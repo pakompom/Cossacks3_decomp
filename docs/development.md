@@ -83,6 +83,34 @@ and retains object relocations for matching.
 compatible report is saved. Refresh it after edits with `./pasmatch/pasmatch match --all`.
 The Linux report is separate, at `.local/fpc/report.json`.
 
+## Windows companions
+
+After [setup](#setup), run `./pasmatch/pasmatch build --program editor` to
+build the editor. Substitute `modman` or `config` for the other utilities.
+Each build writes its executable to `.local/workers/<name>/build/<name>/`.
+
+To compare a program with its GOG release, put the corresponding original
+executable in `game/` (`editor.exe`, `modman.exe` or `config.exe`). Each
+command below builds the program and compares it with the original.
+
+```sh
+./pasmatch/pasmatch match --program editor --all
+./pasmatch/pasmatch match --program modman --all
+./pasmatch/pasmatch match --program config --all
+```
+
+Read the final `Whole file` line for byte-for-byte agreement. To inspect
+a unit without rebuilding, run
+`./pasmatch/pasmatch match --program editor --existing frmCapture`.
+The [matching guide](https://github.com/pakompom/pasmatch/blob/main/docs/matching.md#named-programs)
+explains the routine totals and code coverage.
+
+All three programs share `source/framework/` and `source/game/`. A unit
+in `companions/<name>/` takes precedence over a shared unit with the same
+name, as with the editor's `WinMain`. The builds define `COMPANION` and
+one of `EDITOR`, `MODMAN` or `CONFIG`. ModMan and Config also define
+`FILE_LOG_ONLY` to omit diagnostic calls and their argument evaluation.
+
 ## Source and compiler
 
 `source/engine.dpr` is the program entry point. Directly compiled units are

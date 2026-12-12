@@ -842,8 +842,8 @@ end;
 procedure TXMaterialLibraryInterfaceCollection.SaveToStream(Stream: TStream);
 var
   Parser: TOSWParserEx;
-  Node: TOSWParserStruct;
   I: Integer;
+  Node: TOSWParserStruct;
   Value: AnsiString;
 begin
   if Stream = nil then Exit;

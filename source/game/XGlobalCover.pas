@@ -172,8 +172,8 @@ end;
 
 procedure TXGlobalPatternList.LoadFromStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Item: TXGlobalPattern;
+  I: Integer;
 begin
   if Node = nil then Exit;
   Clean;
@@ -251,8 +251,8 @@ end;
 
 procedure TXAngleRangeList.LoadFromStruct(Node: TOSWParserStruct);
 var
-  I: Integer;
   Item: TXAngleRange;
+  I: Integer;
 begin
   if Node = nil then Exit;
   Clean;
@@ -342,8 +342,8 @@ var
 begin
   if FileStreamExists(FileName) then
   begin
-    Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
     try
+      Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
       LoadFromStream(Stream);
     finally
       Stream.Free;
@@ -355,8 +355,8 @@ procedure TXGlobalTileList.LoadFromStream(Stream: TStream);
 var
   Parser: TOSWParserEx;
   Node: TOSWParserStruct;
-  I: Integer;
   Item: TXGlobalTile;
+  I: Integer;
 begin
   if Stream = nil then Exit;
   Parser := TOSWParserEx.Create;

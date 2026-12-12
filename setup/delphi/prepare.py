@@ -1,5 +1,6 @@
 """Build the game-specific RTL/VCL units and compiler copy."""
 
+import csv
 import json
 from pathlib import Path
 import shutil
@@ -9,24 +10,51 @@ import tempfile
 from . import inputs, linker, update
 
 
-def prepare_linker(root, compiler, work, destination):
+def program_layout(root, program):
+    if program == "engine":
+        catalog = json.loads((root / "reference/unit_ownership.json").read_text())
+        entries = catalog["startup"]["entries"]
+        physical = sorted(entries, key=lambda entry: int(entry["fini"], 16))
+        startup = sorted(entries, key=lambda entry: entry["index"])
+        return ([entry["unit"] for entry in physical], catalog["modules"],
+                [entry["unit"] for entry in startup])
+
+    # The companions store one row per physical unit, with the two
+    # independent zero-based ordinals emitted by Delphi's metadata writers.
+    with (root / "reference" / f"{program}-units.tsv").open(encoding="ascii") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+
+    def ordered(column):
+        indices = [int(row[column]) for row in rows]
+        if sorted(indices) != list(range(len(rows))):
+            raise ValueError(f"Invalid {program} {column} order")
+        return [row["unit"] for _, row in sorted(zip(indices, rows))]
+
+    package = ordered("package")
+    if not package or package[0] != program:
+        raise ValueError(f"Expected {program} as package root")
+    return [row["unit"] for row in rows], package, ordered("startup")
+
+
+def prepare_linker(root, compiler, work, destination, *, program="engine"):
     linker_dir = Path(__file__).resolve().parent
-    catalog = json.loads((root / "reference/unit_ownership.json").read_text())
-    entries = catalog["startup"]["entries"]
-    # The program contributes its finalizer before the table and entry point.
-    # Each unit's initialization/finalization pair ends its CODE contribution.
-    physical = sorted(entries, key=lambda entry: int(entry["fini"], 16))
-    startup = sorted(entries, key=lambda entry: entry["index"])
-    assembly = linker.unit_layout(linker_dir, [entry["unit"] for entry in physical],
-                                  catalog["modules"], [entry["unit"] for entry in startup])
-    assembly += (linker_dir / "build_metadata.s").read_text().replace("DOS_TIMESTAMP", "0x4d32874f")
-    assembly += (root / "reference/synedit_ir.s").read_text()
+    assembly = linker.unit_layout(linker_dir, *program_layout(root, program))
+    timestamp = {
+        "engine": "0x4d32874f",
+        "editor": "0x4d328886",
+        "config": "0x4d328697",
+        "modman": "0x4d328656",
+    }[program]
+    assembly += (linker_dir / "build_metadata.s").read_text().replace("DOS_TIMESTAMP", timestamp)
+    hooks = [(0x620D6, 0x2A8C4, b"out_pri")]
+    if program == "engine":
+        assembly += (root / "reference/synedit_ir.s").read_text()
+        hooks.append((0x6462A, 0x644B4, b"syn_ir"))
+    else:
+        assembly += "\n.equ COMPANION,1\n"
     assembly += (root / "reference/search-record-priority.s").read_text()
     staged = work / "linker/DCC32.EXE"
-    linker.write_compiler(compiler, staged, assembly, [
-        (0x6462A, 0x644B4, b"syn_ir"),
-        (0x620D6, 0x2A8C4, b"out_pri"),
-    ])
+    linker.write_compiler(compiler, staged, assembly, hooks)
     destination.mkdir(exist_ok=True, parents=True)
     staged.with_name("rlink32.dll").replace(destination / "rlink32.dll")
     translator = staged.with_name("lnkdfm70.dll")
@@ -108,3 +136,5 @@ def prepare(runner, enterprise_iso=None, professional_iso=None):
             (build / f"{unit}.dcu").replace(overrides / f"{unit}.dcu")
         install_overrides(work, base, local / "cossacks/lib", overrides.glob("*.dcu"))
         prepare_linker(root, release_compiler, work, local / "cossacks/bin")
+        for program in ("editor", "config", "modman"):
+            prepare_linker(root, release_compiler, work, local / program / "bin", program=program)

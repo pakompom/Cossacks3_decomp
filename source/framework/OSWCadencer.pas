@@ -319,8 +319,14 @@ begin
             else
               try
                 Cadencer.Progress;
+                {$IFNDEF COMPANION}
                 Cadencer.FProgressErrors := 0;
+                {$ENDIF}
               except
+                {$IFDEF COMPANION}
+                Application.HandleException(Self);
+                Cadencer.SetEnabled(False);
+                {$ELSE}
                 if Cadencer.FProgressErrors > 500 then
                 begin
                   Application.HandleException(Self);
@@ -329,6 +335,7 @@ begin
                 else if Cadencer.FScene <> nil then
                   Cadencer.FScene.UnlockUpdating;
                 Inc(Cadencer.FProgressErrors);
+                {$ENDIF}
               end;
           end;
         end;

@@ -2,13 +2,16 @@ unit OSWWindowsFont;
 
 interface
 
-uses Graphics, OSWBitmapFont{$IFDEF LINUX}, Classes{$ENDIF};
+{$IFDEF LINUX}{$DEFINE WINDOWS_FONT_GENERATOR}{$ENDIF}
+{$IFDEF EDITOR}{$DEFINE WINDOWS_FONT_GENERATOR}{$ENDIF}
+
+uses Graphics, OSWBitmapFont{$IFDEF WINDOWS_FONT_GENERATOR}, Classes{$ENDIF};
 
 type
   TOSWWindowsBitmapFont = class(TOSWCustomBitmapFont) // @size $58
   private
     FBitmap: TBitmap; // @offset $54
-{$IFDEF LINUX}
+{$IFDEF WINDOWS_FONT_GENERATOR}
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -19,13 +22,14 @@ type
     procedure LoadWindowsFont(AFont: TFont; const Characters: AnsiString;
       MinWidth, MinHeight, OffsetX, OffsetY: Integer);
     procedure EndGen;
+    property Bitmap: TBitmap read FBitmap;
 {$ENDIF}
   end;
 
 implementation
 
-{$IFDEF LINUX}
-uses IntfGraphics, Math, OSWGeometry, OSWGraphics, OSWUtils;
+{$IFDEF WINDOWS_FONT_GENERATOR}
+uses {$IFDEF LINUX}IntfGraphics,{$ELSE}SysUtils,{$ENDIF} Math, OSWGeometry, OSWGraphics, OSWUtils;
 
 constructor TOSWWindowsBitmapFont.Create(AOwner: TComponent);
 begin
@@ -64,9 +68,9 @@ var
 
   function ComputeCharRects(var Info: TOSWCharInfo; Ch: Char): Boolean;
   var
-    X, Y, Col, Row, CellW, CellH, LastX, LastY, AtlasX, AtlasY: Integer;
-    GlyphW, GlyphH, NewSize: Integer;
+    X, Y, Col, Row, LastX, LastY: Integer;
     Found: Boolean;
+    AtlasX, AtlasY, CellW, CellH, GlyphW, GlyphH, NewSize: Integer;
   begin
     Result := False;
     AtlasX := 0;
@@ -84,6 +88,8 @@ var
     end
     else
     begin
+      CellW := CellW + 0;
+      CellH := CellH + 0;
       LastX := FBitmap.Width - CellW;
       LastY := FBitmap.Height - CellH;
     end;
@@ -151,13 +157,13 @@ var
 
     if MinWidth > GlyphW then
     begin
-      Col := System.Round((MinWidth - GlyphW) / 2);
+      Col := OSWGeometry.Round((MinWidth - GlyphW) / 2);
       GlyphW := MinWidth;
     end
     else Col := 0;
     if MinHeight > GlyphH then
     begin
-      Row := System.Round((MinHeight - GlyphH) / 2);
+      Row := OSWGeometry.Round((MinHeight - GlyphH) / 2);
       GlyphH := MinHeight;
     end
     else Row := 0;
@@ -179,8 +185,8 @@ var
     Info.PixelH := GlyphH;
     if (MinWidth = 0) and (MinHeight = 0) then
     begin
-      Info.OffsX := Info.OffsX + OffsetX - Col;
-      Info.OffsY := Info.OffsY + OffsetY - Row;
+      Info.OffsX := OffsetX + Info.OffsX - Col;
+      Info.OffsY := OffsetY + Info.OffsY - Row;
       Info.Rect[0] := AtlasX + 1;
       Info.Rect[1] := AtlasY + 1;
       Info.Rect[2] := Info.PixelW + AtlasX + 1;
@@ -200,7 +206,7 @@ var
 
   procedure PrintChar(var Info: TOSWCharInfo; Bitmap: TBitmap; Ch: Char);
   var
-    Left, Top, Right, Bottom, X, Y: Integer;
+    X, Y, Left, Top, Right, Bottom: Integer;
   begin
     Info.Rect := NullHmgVector;
     Info.OffsX := 0;
@@ -249,43 +255,45 @@ var
       Info.Rect[1] := 0;
       Info.Rect[2] := 0;
       Info.Rect[3] := 0;
-      Exit;
-    end;
-    for X := 0 to Right do
-    begin
-      for Y := 0 to Bottom do
-        if Bitmap.Canvas.Pixels[X, Y] <> clBlack then
-        begin
-          Left := X;
-          Break;
-        end;
-      if Left <> -1 then Break;
-    end;
-    for Y := 0 to Bottom do
-    begin
-      for X := 0 to Right do
-        if Bitmap.Canvas.Pixels[X, Y] <> clBlack then
-        begin
-          Top := Y;
-          Break;
-        end;
-      if Top <> -1 then Break;
-    end;
-    Info.Rect[0] := 0;
-    Info.Rect[2] := Right - Left;
-    Info.OffsX := Left;
-    Info.Rect[1] := 0;
-    Info.Rect[3] := Bottom - Top;
-    Info.OffsY := Top;
-    if (MinWidth = 0) and (MinHeight = 0) then
-    begin
-      Info.PixelW := Right - Left + 1;
-      Info.PixelH := Bottom - Top + 1;
     end
     else
     begin
-      Info.PixelW := Right - Left;
-      Info.PixelH := Bottom - Top;
+      for X := 0 to Right do
+      begin
+        for Y := 0 to Bottom do
+          if Bitmap.Canvas.Pixels[X, Y] <> clBlack then
+          begin
+            Left := X;
+            Break;
+          end;
+        if Left <> -1 then Break;
+      end;
+      for Y := 0 to Bottom do
+      begin
+        for X := 0 to Right do
+          if Bitmap.Canvas.Pixels[X, Y] <> clBlack then
+          begin
+            Top := Y;
+            Break;
+          end;
+        if Top <> -1 then Break;
+      end;
+      Info.Rect[0] := 0;
+      Info.Rect[2] := Right - Left;
+      Info.OffsX := Left;
+      Info.Rect[1] := 0;
+      Info.Rect[3] := Bottom - Top;
+      Info.OffsY := Top;
+      if (MinWidth = 0) and (MinHeight = 0) then
+      begin
+        Info.PixelW := Right - Left + 1;
+        Info.PixelH := Bottom - Top + 1;
+      end
+      else
+      begin
+        Info.PixelW := Right - Left;
+        Info.PixelH := Bottom - Top;
+      end;
     end;
   end;
 
@@ -307,7 +315,7 @@ begin
     Sample.Canvas.Brush.Color := clBlack;
     for Index := 0 to Length(Characters) do
     begin
-      if Index = 0 then Ch := #0 else Ch := Characters[Index];
+      Ch := Characters[Index];
       Info := GetCharInfo(Ord(Ch));
       if (Info <> nil) and (Info^.Width <= 0) then
       begin
@@ -326,7 +334,7 @@ begin
       end;
       for Index := 0 to Length(Characters) do
       begin
-        if Index = 0 then Ch := #0 else Ch := Characters[Index];
+        Ch := Characters[Index];
         Info := GetCharInfo(Ord(Ch));
         if Info <> nil then
         begin
@@ -362,8 +370,12 @@ const
 var
   Bitmap32: TOSWBitmap32;
   Info: POSWCharInfo;
+{$IFDEF LINUX}
   Image: TLazIntfImage;
   Pixels: POSWPixel32Array;
+{$ELSE}
+  Pixels: PByteArray;
+{$ENDIF}
   I, X, Y: Integer;
 begin
   if FBitmap = nil then Exit;
@@ -386,19 +398,31 @@ begin
         Info^.Rect[3] := (FBitmap.Height - Info^.Rect[3]) / FBitmap.Height;
       end;
     end;
+{$IFDEF LINUX}
     Image := FBitmap.CreateIntfImage;
     try
+{$ENDIF}
       for Y := 0 to FBitmap.Height - 1 do
       begin
+{$IFDEF LINUX}
         Pixels := Image.GetDataLineStart(Y);
         for X := 0 to FBitmap.Width - 1 do
           with Pixels^[X] do
             if R <> 0 then A := (Integer(R) + G + B) div 3;
+{$ELSE}
+        Pixels := FBitmap.ScanLine[Y];
+        for X := 0 to FBitmap.Width - 1 do
+          if Pixels^[X shl 2] <> 0 then
+            Pixels^[(X shl 2) + 3] := (Cardinal(Pixels^[X shl 2]) +
+              Pixels^[(X shl 2) + 1] + Pixels^[(X shl 2) + 2]) div 3;
+{$ENDIF}
       end;
+{$IFDEF LINUX}
       FBitmap.LoadFromIntfImage(Image);
     finally
       Image.Free;
     end;
+{$ENDIF}
     Bitmap32 := FMaterial.Texture.Image.GetBitmap32(GL_TEXTURE_2D);
     if Bitmap32 = nil then Exit;
     FMaterial.Texture.DestroyHandles;

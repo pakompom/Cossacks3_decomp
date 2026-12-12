@@ -2091,15 +2091,11 @@ function TXDecalSetManager.BuildConnectionsAndBridges(Name: AnsiString; Points: 
   EndInfo: TXDecalInfo; InitialDirection: TAffineVector; Reverse, ModifyPatternMap: Boolean;
   StraightRoadDistance: Single; AllowBridge: Boolean): Boolean;
 var
+  Decal, UnusedDecal: TXDecal;
   Settings: TXDecalSet;
-  Decal: TXDecal;
   CurrentInfo: TXDecalInfo;
-  I, J, K, RiverSubsetIndex, RiverHeight, GridX, GridZ: Integer;
-  CheckRivers, CrossesRiver, Hit, NewBridge, FoundBridge: Boolean;
-  RiverInfo: TXRiverDecalInfo;
-  Subset: TXRiverDecalSubset;
-  Placed: Integer;
-  Bridge: TXBridgeInfo;
+  I, J, K, RiverSubsetIndex, GridX, GridZ, UnusedIndex, Placed, RiverHeight: Integer;
+  Width: Integer;
   Offset, Target, LineStart, LineEnd, Join, Facing, Position, Heading, Previous, Across,
     PreviousHeading, RiverAcross, TargetHeading, RiverA, RiverB, ReverseRiverA,
     ReverseRiverB: TAffineVector;
@@ -2108,7 +2104,10 @@ var
     LastTurn: Single;
   // Three unused four-byte slots remain among the bridge distance locals.
   UnusedBeforeDistance, NearestDistance, UnusedAfterDistance1, UnusedAfterDistance2: Single;
-  ReverseCurrent, ReversePrevious, PlaceCap: Boolean;
+  Bridge: TXBridgeInfo;
+  ReverseCurrent, ReversePrevious, FoundBridge, NewBridge, CheckRivers, PlaceCap, Hit, CrossesRiver: Boolean;
+  RiverInfo: TXRiverDecalInfo;
+  Subset: TXRiverDecalSubset;
   function GetRandomBridgeIndex(RiverSubset: TXRiverDecalSubset): Integer;
   var
     Index: Integer;
@@ -2152,7 +2151,7 @@ begin
     else CurrentInfo := GetRandomDecalInfo(Settings);
     Decal := TXProject(Project).Map.DecalManager.AddNewDecal(CurrentInfo.Name);
     CurrentInfo.Decal := Decal;
-    Position := VectorAdd(Points[0], VectorScale(Heading, Settings.Scale * CurrentInfo.Decal.Height * 0.5));
+    Position := VectorAdd(Points[0], VectorScale(Heading, Settings.Scale * CurrentInfo.Decal.Height / 2));
     Position[1] := 0;
     Previous := Position;
     Decal.SetScaleFactor(AffineVectorMake(Settings.Scale, Settings.Scale, 0));
@@ -2184,10 +2183,10 @@ begin
   if ModifyPatternMap then
     with TXProject(Project).GlobalMapGen do
     begin
-      StartX := VectorSubtract(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[0];
-      EndX := VectorAdd(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[0];
-      StartZ := VectorSubtract(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[2];
-      EndZ := VectorAdd(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[2];
+      StartX := VectorSubtract(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[0];
+      EndX := VectorAdd(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[0];
+      StartZ := VectorSubtract(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[2];
+      EndZ := VectorAdd(Previous, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[2];
       X := MinFloat(StartX, EndX);
       Z := MaxFloat(StartX, EndX);
       StartX := X;
@@ -2198,10 +2197,13 @@ begin
       EndZ := Z;
       for I := OSWGeometry.Floor(StartX) to OSWGeometry.Floor(EndX) do
         for J := OSWGeometry.Floor(StartZ) to OSWGeometry.Floor(EndZ) do
-          if IsInRange(MapWidth div 2 + I, 0, MapWidth - 1) and
-             IsInRange(MapHeight div 2 + J, 0, MapHeight - 1) and
-             GetWaterMapValue(MapWidth div 2 + I, MapHeight div 2 + J) then
-            Result := False;
+        begin
+          Width := MapWidth;
+          if IsInRange(Width div 2 + I, 0, Width - 1) then
+            if IsInRange(MapHeight div 2 + J, 0, MapHeight - 1) then
+              if GetWaterMapValue(MapWidth div 2 + I, MapHeight div 2 + J) = True then
+                Result := False;
+        end;
     end;
 
   for I := 0 to Points.Count - 2 do
@@ -2223,13 +2225,13 @@ begin
       Facing := VectorSubtract(Previous, Target);
       RotateVectorAroundY(Facing, Pi * 0.5);
       LineEnd := VectorSubtract(Previous, VectorScale(Heading,
-        (FPreviousDecalInfo.Decal.Height * 0.5 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale));
+        (FPreviousDecalInfo.Decal.Height / 2 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale));
       if InfiniteLineIntersection(LineStart[0], LineStart[2], LineStart[0] + Facing[0], LineStart[2] + Facing[2],
         LineEnd[0], LineEnd[2], LineEnd[0] + Heading[2], LineEnd[2] - Heading[0], X, Z) then
       begin
         CurveRadius := Sqrt(Sqr(Previous[0] - X) + Sqr(Previous[2] - Z));
         TurnLimit := OSWGeometry.RadToDeg(ArcSin(
-          (FPreviousDecalInfo.Decal.Height * 0.5 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale / CurveRadius) * 2);
+          (FPreviousDecalInfo.Decal.Height / 2 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale / CurveRadius) * 2);
         if TurnLimit <= Settings.TurnStep then TurnLimit := Settings.TurnStep;
       end
       else TurnLimit := Settings.TurnStep;
@@ -2268,7 +2270,7 @@ begin
             else ReverseCurrent := False;
             Across := VectorRotateAroundY(Heading, Pi * 0.5);
             Position := VectorAdd(Previous, VectorScale(Heading,
-              (FPreviousDecalInfo.Decal.Height * 0.5 - FPreviousDecalInfo.GetSwitchedEndDepth(ReversePrevious)) * Settings.Scale));
+              (FPreviousDecalInfo.Decal.Height / 2 - FPreviousDecalInfo.GetSwitchedEndDepth(ReversePrevious)) * Settings.Scale));
             Position := VectorAdd(Position, VectorScale(Across,
               -Settings.Scale * FPreviousDecalInfo.GetSwitchedEndShift(ReversePrevious)));
             Deflection := FPreviousDecalInfo.GetSwitchedEndAngle(ReversePrevious) - CurrentInfo.GetSwitchedStartAngle(ReverseCurrent);
@@ -2290,7 +2292,7 @@ begin
             Heading := Facing;
             Across := VectorRotateAroundY(Heading, Pi * 0.5);
             Position := VectorAdd(Position, VectorScale(Heading,
-              (CurrentInfo.Decal.Height * 0.5 - CurrentInfo.GetSwitchedStartDepth(ReverseCurrent)) * Settings.Scale));
+              (CurrentInfo.Decal.Height / 2 - CurrentInfo.GetSwitchedStartDepth(ReverseCurrent)) * Settings.Scale));
             Position := VectorAdd(Position, VectorScale(Across,
               CurrentInfo.GetSwitchedStartShift(ReverseCurrent) * Settings.Scale));
           end
@@ -2309,19 +2311,19 @@ begin
             Facing := VectorSubtract(Previous, Target);
             RotateVectorAroundY(Facing, Pi * 0.5);
             LineEnd := VectorSubtract(Previous, VectorScale(Heading,
-              (FPreviousDecalInfo.Decal.Height * 0.5 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale));
+              (FPreviousDecalInfo.Decal.Height / 2 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale));
             if InfiniteLineIntersection(LineStart[0], LineStart[2], LineStart[0] + Facing[0], LineStart[2] + Facing[2],
               LineEnd[0], LineEnd[2], LineEnd[0] + Heading[2], LineEnd[2] - Heading[0], X, Z) then
             begin
               CurveRadius := Sqrt(Sqr(Previous[0] - X) + Sqr(Previous[2] - Z));
               TurnLimit := OSWGeometry.RadToDeg(ArcSin(
-                (FPreviousDecalInfo.Decal.Height * 0.5 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale / CurveRadius) * 2);
+                (FPreviousDecalInfo.Decal.Height / 2 - FPreviousDecalInfo.StartTurnDepth) * Settings.Scale / CurveRadius) * 2);
               if TurnLimit <= Settings.TurnStep then TurnLimit := Settings.TurnStep;
             end
             else TurnLimit := Settings.TurnStep;
 
             Join := VectorAdd(Previous, VectorScale(Heading,
-              (FPreviousDecalInfo.Decal.Height * 0.5 - FPreviousDecalInfo.GetSwitchedEndTurnDepth(ReversePrevious)) * Settings.Scale));
+              (FPreviousDecalInfo.Decal.Height / 2 - FPreviousDecalInfo.GetSwitchedEndTurnDepth(ReversePrevious)) * Settings.Scale));
             Join := VectorAdd(Join, VectorScale(Across,
               -Settings.Scale * FPreviousDecalInfo.GetSwitchedEndTurnShift(ReversePrevious)));
             TargetHeading := VectorSubtract(Target, Join);
@@ -2341,7 +2343,7 @@ begin
               Angle := FPreviousDecalInfo.GetSwitchedEndAngle(ReversePrevious) + Angle
                 - CurrentInfo.GetSwitchedStartAngle(ReverseCurrent);
               Offset := VectorScale(Heading,
-                (CurrentInfo.Decal.Height * 0.5 - CurrentInfo.GetSwitchedStartTurnDepth(ReverseCurrent)) * Settings.Scale);
+                (CurrentInfo.Decal.Height / 2 - CurrentInfo.GetSwitchedStartTurnDepth(ReverseCurrent)) * Settings.Scale);
               RotateVectorAroundY(Offset, OSWGeometry.DegToRad(Angle));
               Position := VectorAdd(Join, Offset);
               Heading := Offset;
@@ -2374,11 +2376,11 @@ begin
             Facing := VectorRotateAroundY(Decal.FDirection.AsAffineVector, OSWGeometry.DegToRad(Decal.GetTexRollAngle));
             RiverAcross := VectorRotateAroundY(Facing, Pi * 0.5);
             LineStart := VectorAdd(Join, VectorScale(Facing,
-              (Decal.Height * 0.5 - CurrentInfo.GetSwitchedEndDepth(False)) * Settings.Scale));
+              (Decal.Height / 2 - CurrentInfo.GetSwitchedEndDepth(False)) * Settings.Scale));
             LineStart := VectorAdd(LineStart, VectorScale(RiverAcross,
               -Settings.Scale * CurrentInfo.GetSwitchedEndShift(False)));
             LineEnd := VectorSubtract(Join, VectorScale(Facing,
-              (Decal.Height * 0.5 - CurrentInfo.GetSwitchedStartDepth(False)) * Settings.Scale));
+              (Decal.Height / 2 - CurrentInfo.GetSwitchedStartDepth(False)) * Settings.Scale));
             LineEnd := VectorAdd(LineEnd, VectorScale(RiverAcross,
               -Settings.Scale * CurrentInfo.GetSwitchedStartShift(False)));
 
@@ -2411,20 +2413,20 @@ begin
                     if RiverInfo <> nil then
                     begin
                       RiverA := VectorAdd(Join, VectorScale(Facing,
-                        (RiverInfo.Decal.Height * 0.5 - RiverInfo.StartDepth) * RiverInfo.Decal.ScaleFactor[0]));
+                        (RiverInfo.Decal.Height / 2 - RiverInfo.StartDepth) * RiverInfo.Decal.ScaleFactor[0]));
                       RiverA := VectorAdd(RiverA, VectorScale(RiverAcross,
-                        RiverInfo.StartShift * RiverInfo.Decal.ScaleFactor[0]));
+                        RiverInfo.Decal.ScaleFactor[0] * RiverInfo.StartShift));
                       RiverB := VectorSubtract(Join, VectorScale(Facing,
-                        (RiverInfo.Decal.Height * 0.5 - RiverInfo.EndDepth) * RiverInfo.Decal.ScaleFactor[0]));
-                      RiverB := VectorAdd(RiverB, VectorScale(RiverAcross, RiverInfo.EndShift * RiverInfo.Decal.ScaleFactor[0]));
+                        (RiverInfo.Decal.Height / 2 - RiverInfo.EndDepth) * RiverInfo.Decal.ScaleFactor[0]));
+                      RiverB := VectorAdd(RiverB, VectorScale(RiverAcross, RiverInfo.Decal.ScaleFactor[0] * RiverInfo.EndShift));
                       ReverseRiverA := VectorAdd(Join, VectorScale(Facing,
-                        (RiverInfo.Decal.Height * 0.5 - RiverInfo.EndDepth) * RiverInfo.Decal.ScaleFactor[0]));
+                        (RiverInfo.Decal.Height / 2 - RiverInfo.EndDepth) * RiverInfo.Decal.ScaleFactor[0]));
                       ReverseRiverA := VectorAdd(ReverseRiverA, VectorScale(RiverAcross,
-                        RiverInfo.EndShift * RiverInfo.Decal.ScaleFactor[0]));
+                        RiverInfo.Decal.ScaleFactor[0] * RiverInfo.EndShift));
                       ReverseRiverB := VectorSubtract(Join, VectorScale(Facing,
-                        (RiverInfo.Decal.Height * 0.5 - RiverInfo.StartDepth) * RiverInfo.Decal.ScaleFactor[0]));
+                        (RiverInfo.Decal.Height / 2 - RiverInfo.StartDepth) * RiverInfo.Decal.ScaleFactor[0]));
                       ReverseRiverB := VectorAdd(ReverseRiverB, VectorScale(RiverAcross,
-                        RiverInfo.StartShift * RiverInfo.Decal.ScaleFactor[0]));
+                        RiverInfo.Decal.ScaleFactor[0] * RiverInfo.StartShift));
 
                       Hit := LineIntersection(LineStart[0], LineStart[2], LineEnd[0], LineEnd[2],
                         RiverA[0], RiverA[2], RiverB[0], RiverB[2], X, Z);
@@ -2433,82 +2435,78 @@ begin
                           ReverseRiverA[0], ReverseRiverA[2], ReverseRiverB[0], ReverseRiverB[2], X, Z);
                     end
                     else Hit := False;
-                    if Hit then
+                    if not Hit then Continue;
+                    if FRiverDecalSetList.IsStartRiverDecalInfo(RiverInfo) then Result := False;
+                    if Abs(RiverInfo.StartShift - RiverInfo.EndShift) > TXGlobalMapGenerator(GlobalMapGen).RiverDecalCurve then
+                      Result := False;
+                    if Abs(VectorAngleCosine(VectorSubtract(RiverB, RiverA), VectorSubtract(LineStart, LineEnd))) >
+                       Abs(Cos(OSWGeometry.DegToRad(TXProject(Project).GlobalMapGen.MinBridgeAngle))) then Result := False;
+                    Subset := FRiverDecalSetList.GetRiverDecalSet(0).GetRiverDecalSubset(RiverSubsetIndex);
+                    NewBridge := True;
+                    NearestDistance := 3.4e38;
+                    for K := 0 to TXGlobalMapGenerator(GlobalMapGen).BridgeInfoList.Count - 1 do
+                      if TXGlobalMapGenerator(GlobalMapGen).BridgeInfoList.GetBridgeInfo(K).Decal = GetDecal(J) then
+                      begin
+                        NewBridge := False;
+                        Break;
+                      end;
+                    if NewBridge and not TXGlobalMapGenerator(GlobalMapGen).BridgeInfoList.IsDecalInList(
+                        GetDecal(J)) then
                     begin
+                      FoundBridge := True;
+                      Join := AffineVectorMake(X, RiverHeight, Z);
+                      with TXGlobalMapGenerator(GlobalMapGen) do
+                      begin
+                        if BridgeInfoList.Count - 1 > LastBridgeIndex then
+                          if VectorDistance2D(Join, BridgeInfoList.GetBridgeInfo(BridgeInfoList.Count - 1).Position) <
+                            MinBridgeDistance then Result := False;
+                        for GridX := 0 to BridgeInfoList.Count - 1 do
+                          if VectorDistance2D(Join, BridgeInfoList.GetBridgeInfo(GridX).Position) < NearestDistance then
+                            NearestDistance := VectorDistance2D(Join, BridgeInfoList.GetBridgeInfo(GridX).Position);
+                        if NearestDistance < BridgeCollapseDist then Break;
 
-                      if FRiverDecalSetList.IsStartRiverDecalInfo(RiverInfo) then Result := False;
-                      if Abs(RiverInfo.StartShift - RiverInfo.EndShift) > TXGlobalMapGenerator(GlobalMapGen).RiverDecalCurve then
-                        Result := False;
-                      if Abs(VectorAngleCosine(VectorSubtract(RiverB, RiverA), VectorSubtract(LineStart, LineEnd))) >
-                         Abs(Cos(OSWGeometry.DegToRad(TXProject(Project).GlobalMapGen.MinBridgeAngle))) then Result := False;
-                      Subset := FRiverDecalSetList.GetRiverDecalSet(0).GetRiverDecalSubset(RiverSubsetIndex);
-                      NewBridge := True;
-                      NearestDistance := 3.4e38;
-                      for K := 0 to TXGlobalMapGenerator(GlobalMapGen).BridgeInfoList.Count - 1 do
-                        if TXGlobalMapGenerator(GlobalMapGen).BridgeInfoList.GetBridgeInfo(K).Decal = GetDecal(J) then
+                        Bridge := BridgeInfoList.AddBridgeInfo;
+                        if not BridgeAdded then
                         begin
-                          NewBridge := False;
-                          Break;
-                        end;
-                      if NewBridge then
-                        if not TXGlobalMapGenerator(GlobalMapGen).BridgeInfoList.IsDecalInList(
-                          GetDecal(J)) then
-                        begin
-                          FoundBridge := True;
-                          Join := AffineVectorMake(X, RiverHeight, Z);
-                          with TXGlobalMapGenerator(GlobalMapGen) do
+                          BridgeAdded := True;
+                          BridgeInfo := Bridge;
+                          if AllowBridge then
                           begin
-                            if BridgeInfoList.Count - 1 > LastBridgeIndex then
-                              if VectorDistance2D(Join, BridgeInfoList.GetBridgeInfo(BridgeInfoList.Count - 1).Position) <
-                                MinBridgeDistance then Result := False;
-                            for GridX := 0 to BridgeInfoList.Count - 1 do
-                              if VectorDistance2D(Join, BridgeInfoList.GetBridgeInfo(GridX).Position) < NearestDistance then
-                                NearestDistance := VectorDistance2D(Join, BridgeInfoList.GetBridgeInfo(GridX).Position);
-                            if NearestDistance < BridgeCollapseDist then Break;
-
-                            Bridge := BridgeInfoList.AddBridgeInfo;
-                            if not BridgeAdded then
-                            begin
-                              BridgeAdded := True;
-                              BridgeInfo := Bridge;
-                              if AllowBridge then
-                              begin
-                                Facing := VectorRotateAroundY(XVector,
-                                  OSWGeometry.DegToRad(GetDecal(J).GetTexRollAngle));
-                                Bridge.Direction := Facing;
-                              end
-                              else Bridge.Direction := Heading;
-                            end
-                            else Bridge.Direction := Heading;
                             Facing := VectorRotateAroundY(XVector,
                               OSWGeometry.DegToRad(GetDecal(J).GetTexRollAngle));
                             Bridge.Direction := Facing;
-                            Bridge.Position := Join;
-                            Bridge.Decal := GetDecal(J);
-                            Bridge.PlaceDecals := False;
-                            Bridge.RiverSubsetIndex := FRiverDecalSetList.GetRiverDecalSet(0).IndexOf(Subset);
-                            Bridge.BridgePatternIndex := GetRandomBridgeIndex(Subset);
+                          end
+                          else Bridge.Direction := Heading;
+                        end
+                        else Bridge.Direction := Heading;
+                        Facing := VectorRotateAroundY(XVector,
+                          OSWGeometry.DegToRad(GetDecal(J).GetTexRollAngle));
+                        Bridge.Direction := Facing;
+                        Bridge.Position := Join;
+                        Bridge.Decal := GetDecal(J);
+                        Bridge.PlaceDecals := False;
+                        Bridge.RiverSubsetIndex := FRiverDecalSetList.GetRiverDecalSet(0).IndexOf(Subset);
+                        Bridge.BridgePatternIndex := GetRandomBridgeIndex(Subset);
 
-                            if VectorDotProduct(Heading, Facing) > 0 then Heading := Facing
-                            else Heading := VectorNegate(Facing);
-                            Position := Join;
-                            Position[1] := 0;
-                            Position := VectorAdd(Position, VectorScale(Heading,
-                              Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size * 0.5));
-                            CurrentInfo := Settings.EndDecalInfo;
-                            Angle := GetAngleBetweenVectors(Heading, Decal.FDirection.AsAffineVector);
-                            Decal := TXProject(Project).Map.DecalManager.AddNewDecal(CurrentInfo.Name);
-                            Decal.SetScaleFactor(AffineVectorMake(Settings.Scale, Settings.Scale, 0));
-                            Decal.FPosition.AsAffineVector := VectorSubtract(Position, VectorScale(Heading,
-                              Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size));
-                            Decal.SetTexRollAngle(Angle);
-                            Decal := TXProject(Project).Map.DecalManager.AddNewDecal(CurrentInfo.Name);
-                            Decal.SetScaleFactor(AffineVectorMake(Settings.Scale, Settings.Scale, 0));
-                            Decal.FPosition.AsAffineVector := Position;
-                            Decal.SetTexRollAngle(Angle + 180);
-                          end;
-                          Break;
-                        end;
+                        if VectorDotProduct(Heading, Facing) > 0 then Heading := Facing
+                        else Heading := VectorNegate(Facing);
+                        Position := Join;
+                        Position[1] := 0;
+                        Position := VectorAdd(Position, VectorScale(Heading,
+                          Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size / 2));
+                        CurrentInfo := Settings.EndDecalInfo;
+                        Angle := GetAngleBetweenVectors(Heading, Decal.FDirection.AsAffineVector);
+                        Decal := TXProject(Project).Map.DecalManager.AddNewDecal(CurrentInfo.Name);
+                        Decal.SetScaleFactor(AffineVectorMake(Settings.Scale, Settings.Scale, 0));
+                        Decal.FPosition.AsAffineVector := VectorSubtract(Position, VectorScale(Heading,
+                          Subset.Bridges.GetBridgePatternFreq(Bridge.BridgePatternIndex).Size));
+                        Decal.SetTexRollAngle(Angle);
+                        Decal := TXProject(Project).Map.DecalManager.AddNewDecal(CurrentInfo.Name);
+                        Decal.SetScaleFactor(AffineVectorMake(Settings.Scale, Settings.Scale, 0));
+                        Decal.FPosition.AsAffineVector := Position;
+                        Decal.SetTexRollAngle(Angle + 180);
+                      end;
+                      Break;
                     end;
                   end;
             end;
@@ -2517,10 +2515,10 @@ begin
           if ModifyPatternMap then
             with TXProject(Project).GlobalMapGen do
             begin
-              StartX := VectorSubtract(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[0];
-              EndX := VectorAdd(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[0];
-              StartZ := VectorSubtract(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[2];
-              EndZ := VectorAdd(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height * 0.5))[2];
+              StartX := VectorSubtract(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[0];
+              EndX := VectorAdd(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[0];
+              StartZ := VectorSubtract(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[2];
+              EndZ := VectorAdd(Position, VectorScale(Heading, Decal.ScaleFactor[0] * Decal.Height / 2))[2];
               X := MinFloat(StartX, EndX);
               Z := MaxFloat(StartX, EndX);
               StartX := X;
@@ -2531,10 +2529,10 @@ begin
               EndZ := Z;
               for J := OSWGeometry.Floor(StartX) to OSWGeometry.Floor(EndX) do
                 for K := OSWGeometry.Floor(StartZ) to OSWGeometry.Floor(EndZ) do
-                  if IsInRange(MapWidth div 2 + J, 0, MapWidth - 1) and
-                     IsInRange(MapHeight div 2 + K, 0, MapHeight - 1) and
-                     GetWaterMapValue(MapWidth div 2 + J, MapHeight div 2 + K) then
-                    Result := False;
+                  if IsInRange(MapWidth div 2 + J, 0, MapWidth - 1) then
+                    if IsInRange(MapHeight div 2 + K, 0, MapHeight - 1) and
+                       (GetWaterMapValue(MapWidth div 2 + J, MapHeight div 2 + K) = True) then
+                      Result := False;
             end;
           CurrentInfo.Decal := Decal;
           FPreviousDecalInfo := CurrentInfo;
@@ -2544,7 +2542,7 @@ begin
           with Settings.EndDecalInfo do
             if (I = Points.Count - 2) and (Decal <> nil) then
             begin
-              PlaceCap := Settings.Scale * Settings.CriticalDist + Decal.Height * Settings.Scale >
+              PlaceCap := Settings.Scale * Settings.CriticalDist + Settings.Scale * Decal.Height >
                 VectorDistance2D(Position, Target);
               PlaceCap := PlaceCap or (Settings.Scale * FPreviousDecalInfo.Decal.Height > VectorDistance2D(Position, Target));
             end
@@ -2562,14 +2560,13 @@ procedure TXDecalSetManager.BuildRiverConnections(Name: AnsiString; Points: TAff
   EndDecal: TXDecal; EndInfo: TXRiverDecalInfo; FirstIsStart, FirstIsDelta, LastIsStart,
   LastIsDelta, Switched, ModifyPatternMap: Boolean);
 var
+  Decal: TXDecal;
   Settings: TXRiverDecalSet;
-  Subset: TXRiverDecalSubset;
+  Subset, PreviousSubset: TXRiverDecalSubset;
   CurrentInfo: TXRiverDecalInfo;
   Transition: TXTransitionDecalInfo;
-  PreviousSubset: TXRiverDecalSubset;
-  Decal: TXDecal;
-  I, J, StartColor, EndColor, GridZ: Integer;
-  CX, CY, Radius, Passes, DX, DY: Integer;
+  I, J, UnusedIndex, StartColor, EndColor, GridZ: Integer;
+  Radius, CX, CY, Passes, DX, DY: Integer;
   Offset, Target, Bisector, Edge, Join, Facing, Position, Heading, Previous, Across,
     TargetHeading: TAffineVector;
   StartX, EndX, StartZ, EndZ, Deflection, Angle, CurveRadius, TurnLimit, X, Z: Single;
@@ -2596,7 +2593,7 @@ begin
     else if FirstIsDelta then CurrentInfo := GetRandomRiverDecalInfo(Subset.DeltaDecalList)
     else CurrentInfo := GetRandomRiverDecalInfo(Subset.DecalInfos);
     Decal := TXProject(Project).Map.DecalManager.AddNewDecal(CurrentInfo.Name);
-    Position := VectorAdd(Points[0], VectorScale(Heading, Subset.Scale * CurrentInfo.Decal.Height * 0.5));
+    Position := VectorAdd(Points[0], VectorScale(Heading, Subset.Scale * CurrentInfo.Decal.Height / 2));
     Position[1] := 0;
     Previous := Position;
     Decal.SetScaleFactor(AffineVectorMake(Subset.Scale, Subset.Scale, 0));
@@ -2655,10 +2652,10 @@ begin
   if ModifyPatternMap then
     with TXProject(Project).GlobalMapGen do
     begin
-      StartX := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[0];
-      EndX := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[0];
-      StartZ := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[2];
-      EndZ := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[2];
+      StartX := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[0];
+      EndX := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[0];
+      StartZ := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[2];
+      EndZ := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[2];
       X := MinFloat(StartX, EndX);
       Z := MaxFloat(StartX, EndX);
       StartX := X;
@@ -2690,13 +2687,13 @@ begin
         Facing := VectorSubtract(Previous, Target);
         RotateVectorAroundY(Facing, Pi * 0.5);
         Edge := VectorSubtract(Previous, VectorScale(Heading,
-          (PrevDecalInfo.Decal.Height * 0.5 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0]));
+          (PrevDecalInfo.Decal.Height / 2 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0]));
         if InfiniteLineIntersection(Bisector[0], Bisector[2], Bisector[0] + Facing[0], Bisector[2] + Facing[2],
            Edge[0], Edge[2], Edge[0] + Heading[2], Edge[2] - Heading[0], X, Z) then
         begin
           CurveRadius := Sqrt(Sqr(Previous[0] - X) + Sqr(Previous[2] - Z));
           TurnLimit := OSWGeometry.RadToDeg(ArcSin(
-            (PrevDecalInfo.Decal.Height * 0.5 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0] / CurveRadius) * 2);
+            (PrevDecalInfo.Decal.Height / 2 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0] / CurveRadius) * 2);
           if TurnLimit <= Subset.TurnStep then TurnLimit := Subset.TurnStep;
         end
         else TurnLimit := Subset.TurnStep;
@@ -2739,7 +2736,7 @@ begin
               end
               else ReverseCurrent := False;
               Position := VectorAdd(Previous, VectorScale(Heading,
-                (PrevDecalInfo.Decal.Height * 0.5 - PrevDecalInfo.GetSwitchedEndDepth(ReversePrevious)) * Decal.ScaleFactor[0]));
+                (PrevDecalInfo.Decal.Height / 2 - PrevDecalInfo.GetSwitchedEndDepth(ReversePrevious)) * Decal.ScaleFactor[0]));
               Across := VectorRotateAroundY(Heading, Pi * 0.5);
               Position := VectorAdd(Position, VectorScale(Across,
                 -Decal.ScaleFactor[0] * PrevDecalInfo.GetSwitchedEndShift(ReversePrevious)));
@@ -2758,7 +2755,7 @@ begin
               Heading := Facing;
               Across := VectorRotateAroundY(Heading, Pi * 0.5);
               Position := VectorAdd(Position, VectorScale(Heading,
-                (CurrentInfo.Decal.Height * 0.5 - CurrentInfo.GetSwitchedStartDepth(ReverseCurrent)) * Subset.Scale));
+                (CurrentInfo.Decal.Height / 2 - CurrentInfo.GetSwitchedStartDepth(ReverseCurrent)) * Subset.Scale));
               Position := VectorAdd(Position, VectorScale(Across,
                 CurrentInfo.GetSwitchedStartShift(ReverseCurrent) * Subset.Scale));
             end
@@ -2779,18 +2776,18 @@ begin
               Facing := VectorSubtract(Previous, Target);
               RotateVectorAroundY(Facing, Pi * 0.5);
               Edge := VectorSubtract(Previous, VectorScale(Heading,
-                (PrevDecalInfo.Decal.Height * 0.5 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0]));
+                (PrevDecalInfo.Decal.Height / 2 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0]));
               if InfiniteLineIntersection(Bisector[0], Bisector[2], Bisector[0] + Facing[0], Bisector[2] + Facing[2],
                  Edge[0], Edge[2], Edge[0] + Heading[2], Edge[2] - Heading[0], X, Z) then
               begin
                 CurveRadius := Sqrt(Sqr(Previous[0] - X) + Sqr(Previous[2] - Z));
                 TurnLimit := OSWGeometry.RadToDeg(ArcSin(
-                  (PrevDecalInfo.Decal.Height * 0.5 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0] / CurveRadius) * 2);
+                  (PrevDecalInfo.Decal.Height / 2 - PrevDecalInfo.StartTurnDepth) * Decal.ScaleFactor[0] / CurveRadius) * 2);
                 if TurnLimit <= Subset.TurnStep then TurnLimit := Subset.TurnStep;
               end
               else TurnLimit := Subset.TurnStep;
               Join := VectorAdd(Previous, VectorScale(Heading,
-                (PrevDecalInfo.Decal.Height * 0.5 - PrevDecalInfo.GetSwitchedEndTurnDepth(ReversePrevious)) * Decal.ScaleFactor[0]));
+                (PrevDecalInfo.Decal.Height / 2 - PrevDecalInfo.GetSwitchedEndTurnDepth(ReversePrevious)) * Decal.ScaleFactor[0]));
               Join := VectorAdd(Join, VectorScale(Across,
                 -Decal.ScaleFactor[0] * PrevDecalInfo.GetSwitchedEndTurnShift(ReversePrevious)));
               TargetHeading := VectorSubtract(Target, Join);
@@ -2813,7 +2810,7 @@ begin
               Angle := PrevDecalInfo.GetSwitchedEndAngle(ReversePrevious) + Angle
                 - CurrentInfo.GetSwitchedStartAngle(ReverseCurrent);
               Offset := VectorScale(Heading,
-                (CurrentInfo.Decal.Height * 0.5 - CurrentInfo.GetSwitchedStartTurnDepth(ReverseCurrent)) * Subset.Scale);
+                (CurrentInfo.Decal.Height / 2 - CurrentInfo.GetSwitchedStartTurnDepth(ReverseCurrent)) * Subset.Scale);
               RotateVectorAroundY(Offset, OSWGeometry.DegToRad(Angle));
               Position := VectorAdd(Join, Offset);
               Heading := Offset;
@@ -2859,7 +2856,7 @@ begin
             if ModifyPatternMap then
               with TXProject(Project).GlobalMapGen do
               begin
-                Join := VectorScale(Heading, Subset.Scale * Decal.Height * 0.5);
+                Join := VectorScale(Heading, Subset.Scale * Decal.Height / 2);
                 StartX := VectorSubtract(Position, Join)[0];
                 EndX := VectorAdd(Position, Join)[0];
                 StartZ := VectorSubtract(Position, Join)[2];
@@ -2886,9 +2883,10 @@ begin
             Previous := Position;
             PrevDecalInfo := CurrentInfo;
             ReversePrevious := ReverseCurrent;
-            if TooSharp or PlaceCap then Break;
+            if TooSharp then Break;
+            if PlaceCap then Break;
             if (VectorDistance2D(Previous, Target) < Subset.Scale * Subset.CriticalDist) or
-               (VectorDistance2D(Previous, Target) <= PrevDecalInfo.Decal.Height * Subset.Scale) then
+               (VectorDistance2D(Previous, Target) <= Subset.Scale * PrevDecalInfo.Decal.Height) then
             begin
               if (I <> Points.Count - 2) or not (LastIsStart or LastIsDelta) then Break;
               PlaceCap := True;
@@ -2898,10 +2896,10 @@ begin
       end;
       if (I < Points.Count - 2) and (OSWGeometry.Round(Points[I][1]) <> OSWGeometry.Round(Points[I + 1][1])) then
       begin
-        StartX := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[0];
-        EndX := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[0];
-        StartZ := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[2];
-        EndZ := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[2];
+        StartX := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[0];
+        EndX := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[0];
+        StartZ := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[2];
+        EndZ := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[2];
         X := MinFloat(StartX, EndX);
         Z := MaxFloat(StartX, EndX);
         StartX := X;
@@ -2936,7 +2934,7 @@ begin
           ReverseCurrent := Settings.Transitions.GetTransitionDecalInfo(J).StartRiverColor = EndColor;
           TargetHeading := VectorSubtract(Target, Previous);
           Position := VectorAdd(Previous, VectorScale(Heading,
-            (PrevDecalInfo.Decal.Height * 0.5 - PrevDecalInfo.GetSwitchedEndDepth(ReversePrevious)) * Decal.ScaleFactor[0]));
+            (PrevDecalInfo.Decal.Height / 2 - PrevDecalInfo.GetSwitchedEndDepth(ReversePrevious)) * Decal.ScaleFactor[0]));
           Deflection := PrevDecalInfo.GetSwitchedEndAngle(ReversePrevious) - Transition.GetSwitchedStartAngle(ReverseCurrent);
           Deflection := OSWGeometry.DegToRad(Deflection);
           Facing := Heading;
@@ -2944,7 +2942,7 @@ begin
           Heading := Facing;
           Across := VectorRotateAroundY(Heading, Pi * 0.5);
           Position := VectorAdd(Position, VectorScale(Heading,
-            (CurrentInfo.Decal.Height * 0.5 - CurrentInfo.GetSwitchedStartDepth(ReverseCurrent)) * Subset.Scale));
+            (CurrentInfo.Decal.Height / 2 - CurrentInfo.GetSwitchedStartDepth(ReverseCurrent)) * Subset.Scale));
           Position := VectorAdd(Position, VectorScale(Across,
             CurrentInfo.GetSwitchedStartShift(ReverseCurrent) * Subset.Scale));
           Position := VectorAdd(Position, VectorScale(Across,
@@ -2994,10 +2992,10 @@ begin
           PrevDecalInfo := Transition;
           ReversePrevious := ReverseCurrent;
           RiverDecalInfoList.Add(Transition);
-          StartX := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[0];
-          EndX := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[0];
-          StartZ := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[2];
-          EndZ := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height * 0.5))[2];
+          StartX := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[0];
+          EndX := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[0];
+          StartZ := VectorSubtract(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[2];
+          EndZ := VectorAdd(Previous, VectorScale(Heading, Subset.Scale * Decal.Height / 2))[2];
           X := MinFloat(StartX, EndX);
           Z := MaxFloat(StartX, EndX);
           StartX := X;

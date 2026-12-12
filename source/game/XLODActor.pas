@@ -291,7 +291,8 @@ const
 function GetCurrentDrawMeshObjectsData: TXMeshObjectsData; // @addr $560AEC
 implementation
 
-uses XMisc, OSWXOpenGL, OSWOpenGL, XTypes, debug, OSWApplicationFileIO, OSWContext, OSWFileOSM;
+uses XMisc, OSWXOpenGL, OSWOpenGL, XTypes, debug, OSWApplicationFileIO, OSWContext, OSWFileOSM
+  {$IFDEF EDITOR}, XConst{$ENDIF};
 
 var
   PooledMeshData: TXMeshObjectsData = nil; // @addr $8F6328
@@ -879,6 +880,10 @@ begin
       MinDist := 0;
       MaxDist := 0;
       if not (Child.DoAsSingle(MinDist, 'DistanceMin') and Child.DoAsSingle(MaxDist, 'DistanceMax')) then Continue;
+{$IFDEF EDITOR}
+      MinDist := MinDist * vConstLODFactor;
+      MaxDist := MaxDist * vConstLODFactor;
+{$ENDIF}
       Item := GetLODEqualDistance(MinDist, MaxDist);
       if Item = nil then
       begin
@@ -1276,7 +1281,7 @@ var
   LocalOrigin, LocalDirection: TVector;
   I: Integer;
 begin
-  debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.');
+  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(LocalOrigin, Owner.AbsoluteToLocal(Origin));
   SetVector(LocalDirection, Owner.AbsoluteToLocal(Direction));
   Result := Octree.RayCastIntersect(LocalOrigin, LocalDirection, Point, Normal, Triangle);
@@ -1301,7 +1306,7 @@ function TXLODActorCollection.OctreeRayCastIntersect(const Origin, Direction: TV
 var
   LocalOrigin, LocalDirection: TVector;
 begin
-  debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.');
+  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(LocalOrigin, Owner.AbsoluteToLocal(Origin));
   SetVector(LocalDirection, Owner.AbsoluteToLocal(Direction));
   Result := Octree.RayCastIntersect(LocalOrigin, LocalDirection, Point, Normal);
@@ -1324,7 +1329,7 @@ var
   Radius, HitDot: Double;
   HitCount: Integer;
 begin
-  debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.');
+  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
   Result := False;
   if not Owner.PointInObject(Point) then Exit;
   Radius := Owner.BoundingSphereRadius;
@@ -1350,7 +1355,7 @@ function TXLODActorCollection.OctreeSphereSweepIntersect(const Origin, Direction
 var
   LocalOrigin, LocalDirection: TVector;
 begin
-  debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.');
+  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Octree <> nil, 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(LocalOrigin, Owner.AbsoluteToLocal(Origin));
   SetVector(LocalDirection, Owner.AbsoluteToLocal(Direction));
   Result := Octree.SphereSweepIntersect(LocalOrigin, LocalDirection, Distance, Radius, Point, Normal);
@@ -1369,7 +1374,7 @@ end;
 function TXLODActorCollection.OctreeTriangleIntersect(const A, B, C: TAffineVector): Boolean;
 var ALocal, BLocal, CLocal: TAffineVector;
 begin
-  debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.');
+  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
   SetVector(ALocal, Owner.AbsoluteToLocal(A));
   SetVector(BLocal, Owner.AbsoluteToLocal(B));
   SetVector(CLocal, Owner.AbsoluteToLocal(C));
@@ -1379,7 +1384,7 @@ end;
 function TXLODActorCollection.OctreeAABBIntersect(const Box: TAABB; ObjMatrix, InvObjMatrix: TMatrix; Triangles: TAffineVectorList): Boolean;
 var M1To2, M2To1: TMatrix;
 begin
-  debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.');
+  {$IFNDEF FILE_LOG_ONLY}debug.Assert(Assigned(Octree), 'Octree must have been prepared and setup before use.'){$ENDIF};
   MatrixMultiply(ObjMatrix, Owner.InvAbsoluteMatrix, M1To2);
   MatrixMultiply(Owner.AbsoluteMatrix, InvObjMatrix, M2To1);
   Result := Octree.AABBIntersect(Box, M1To2, M2To1, Triangles);
@@ -1419,6 +1424,9 @@ begin
       ImposterBuilder.MagFilter := maLinear;
       ImposterBuilder.MinFilter := miLinear;
       ImposterBuilder.MinDistance := 0;
+{$IFDEF EDITOR}
+      ImposterBuilder.MinDistance := ImposterBuilder.MinDistance * vConstLODFactor;
+{$ENDIF}
     end
     else
     begin
@@ -1631,7 +1639,10 @@ end;
 procedure TXLODActor.LoadFromStream(const Path: AnsiString; Stream: TStream);
 var
   Parser: TOSWParserEx;
-  Sub, Coronas: TOSWParserStruct;
+  Sub: TOSWParserStruct;
+  {$IFDEF EDITOR}UnusedBeforeCoronas: Integer;{$ENDIF}
+  Coronas: TOSWParserStruct;
+  {$IFDEF EDITOR}UnusedAfterCoronas: Integer;{$ENDIF}
   SavedLOD, SavedActor, SavedFrame: Integer;
   SavedFrameDelta: Single;
   SavedStart, SavedEnd: Integer;
@@ -1696,6 +1707,11 @@ begin
       FloatValue := 0;
       Root.DoAsSingle(FloatValue, 'MeshChildPoolMaxDist');
       SetMeshChildPoolMaxDist(FloatValue);
+      {$IFDEF EDITOR}
+      MeshPoolMinDist := MeshPoolMinDist * vConstLODFactor;
+      MeshPoolMaxDist := MeshPoolMaxDist * vConstLODFactor;
+      MeshChildPoolMaxDist := MeshChildPoolMaxDist * vConstLODFactor;
+      {$ENDIF}
       ShaderLODPrepared := False;
       ShaderLODList.Clear;
       if Root.GetChild('MatPooled') = nil then ShaderLODList.LoadFromStruct(Root.GetChild('ShaderLODList'))
@@ -1718,18 +1734,28 @@ begin
           Root.DoAsSingle(FloatValue, 'MatPoolMaxDist');
           ShaderLODList.Get(0).SetMaxDist(FloatValue);
           ShaderLODList.Get(0).SetMaxDistIM(FloatValue);
+          {$IFDEF EDITOR}
+          ShaderLODList.Get(0).SetMinDist(ShaderLODList.Get(0).MinDist * vConstLODFactor);
+          ShaderLODList.Get(0).SetMinDistIM(ShaderLODList.Get(0).MinDistIM * vConstLODFactor);
+          ShaderLODList.Get(0).SetMaxDist(ShaderLODList.Get(0).MaxDist * vConstLODFactor);
+          ShaderLODList.Get(0).SetMaxDistIM(ShaderLODList.Get(0).MaxDistIM * vConstLODFactor);
+          {$ENDIF}
           ShaderLODList.Get(0).ShaderID := -1;
           ShaderLODList.Get(0).ShaderIDIM := -2;
         end;
         FloatValue := 0;
         Root.DoAsSingle(FloatValue, 'MatChildPoolMaxDist');
         ShaderLODList.SetChildPoolMax(FloatValue);
+        {$IFDEF EDITOR}
+        ShaderLODList.SetChildPoolMax(ShaderLODList.ChildPoolMax * vConstLODFactor);
+        {$ENDIF}
         ShaderLODList.CalcMinMax;
       end;
       DynamicUniforms.LoadFromStruct(Root.GetChild('DynamicUniforms'));
       FloatValue := 100;
       Root.DoAsSingle(FloatValue, 'DistanceMax');
       SetDistanceMax(FloatValue);
+      {$IFDEF EDITOR}DistanceMax := DistanceMax * vConstLODFactor;{$ENDIF}
       FloatValue := 0;
       Root.DoAsSingle(FloatValue, 'RollAngle');
       SetRollAngle(FloatValue);
@@ -1748,6 +1774,7 @@ begin
       FloatValue := 0;
       Root.DoAsSingle(FloatValue, 'TagFloat');
       FTagFloat := FloatValue;
+      {$IFDEF EDITOR}FTagFloat := FTagFloat * vConstLODFactor;{$ENDIF}
       Text := '';
       Root.DoAsString(Text, 'VisibilityCulling');
       SetVisibilityCulling(TOSWVisibilityCulling(GetEnumByName(cTOSWVisibilityCulling, Text, Ord(FVisibilityCulling))));
@@ -1896,6 +1923,9 @@ begin
           Text := ImposterNode.ReadAsString('MinFilter', cTGLMinFilter[miLinear]);
           Actor.ImposterBuilder.MinFilter := TGLMinFilter(GetEnumByName(cTGLMinFilter, Text, Ord(Actor.ImposterBuilder.MinFilter)));
           Actor.ImposterBuilder.MinDistance := ImposterNode.ReadAsSingle('MinDistance', Actor.ImposterBuilder.MinDistance);
+          {$IFDEF EDITOR}
+          Actor.ImposterBuilder.MinDistance := Actor.ImposterBuilder.MinDistance * vConstLODFactor;
+          {$ENDIF}
         end;
       end;
     end;

@@ -849,7 +849,7 @@ var
   Cell: TPoint;
   Width, Height: Integer;
   Center: TVector;
-  Left, Top, Right, Bottom, J, I: Integer;
+  I, J, Left, Top, Right, Bottom: Integer;
   Stream: TFileStream;
   Masked: Boolean;
   GroundHeight: Single;
@@ -903,8 +903,8 @@ begin
     for J := Left to Right do
     begin
       GroundHeight := GetHeightValue(I, J);
-      if GroundHeight < FHeightFieldMin then FHeightFieldMin := GroundHeight;
-      if GroundHeight > FHeightFieldMax then FHeightFieldMax := GroundHeight;
+      if FHeightFieldMin > GroundHeight then FHeightFieldMin := GroundHeight;
+      if FHeightFieldMax < GroundHeight then FHeightFieldMax := GroundHeight;
       Stream.Write(GroundHeight, SizeOf(GroundHeight));
     end;
   for I := Top to Bottom - 1 do
@@ -939,9 +939,9 @@ begin
     if First[2] = Last[2] then Last[2] := First[2] + 0.1;
     TXSpacePartition(FOwner.FSpacePartition).GetChildrenInArea(First[0], First[2], Last[0], Last[2], Candidates);
   end;
-  Center[0] := (First[0] + Last[0]) * 0.5;
+  Center[0] := (First[0] + Last[0]) / 2;
   Center[1] := 0;
-  Center[2] := (First[2] + Last[2]) * 0.5;
+  Center[2] := (First[2] + Last[2]) / 2;
   for I := 0 to Candidates.Count - 1 do
     if Candidates[I] is TXGameObject then
     begin
@@ -1530,8 +1530,8 @@ begin
           end;
         end
         else
-          eLog('TXPattern.Stand()-pattern: ' + FName + ', failed to create gameobject: ' +
-            PatternObject.FRaceName + ' ' + PatternObject.FBaseName);
+          {$IFNDEF FILE_LOG_ONLY}eLog('TXPattern.Stand()-pattern: ' + FName + ', failed to create gameobject: ' +
+            PatternObject.FRaceName + ' ' + PatternObject.FBaseName){$ENDIF};
       end;
     end;
   if FDecalsStand then

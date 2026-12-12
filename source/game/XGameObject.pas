@@ -1000,15 +1000,19 @@ begin
           if Effects.RequestPreEffects(Scene.CurrentBuffer, RCI) then
           begin
             RenderIndex := Child.RequestRenderChild(RCI);
+            {$IFNDEF FILE_LOG_ONLY}
             if (RenderIndex <> -1) and RenderChildren then
               Child.RequestRenderChildren(RCI);
+            {$ENDIF}
           end;
         end
         else
         begin
           RenderIndex := Child.RequestRenderChild(RCI);
+          {$IFNDEF FILE_LOG_ONLY}
           if (RenderIndex <> -1) and RenderChildren then
             Child.RequestRenderChildren(RCI);
+          {$ENDIF}
         end;
     end;
   end;

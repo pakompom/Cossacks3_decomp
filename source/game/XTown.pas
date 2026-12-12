@@ -261,8 +261,8 @@ var
 begin
   if FileStreamExists(FileName) then
   begin
-    Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
     try
+      Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
       LoadFromStream(Stream);
     finally
       Stream.Free;
@@ -272,8 +272,9 @@ end;
 
 procedure TXTownTypeCollection.LoadFromStream(Stream: TStream);
 var
-  I: Integer;
+  Item: TXTownType;
   Parser: TOSWParserEx;
+  I: Integer;
   Node: TOSWParserStruct;
 begin
   if not Assigned(Stream) then Exit;
@@ -285,7 +286,10 @@ begin
   begin
     Clear;
     for I := 0 to Node.GetCount - 1 do
-      AddTownType.LoadFromStruct(Node.GetChildByIndex(I));
+    begin
+      Item := AddTownType;
+      Item.LoadFromStruct(Node.GetChildByIndex(I));
+    end;
   end;
   Parser.Free;
   AfterLoad;
@@ -392,12 +396,16 @@ end;
 
 procedure TXTownChildList.LoadFromStruct(Node: TOSWParserStruct);
 var
+  Item: TXTownChild;
   I: Integer;
 begin
   if not Assigned(Node) then Exit;
   Clean;
   for I := 0 to Node.GetCount - 1 do
-    AddTownChild.LoadFromStruct(Node.GetChildByIndex(I));
+  begin
+    Item := AddTownChild;
+    Item.LoadFromStruct(Node.GetChildByIndex(I));
+  end;
 end;
 
 procedure TXTownChildList.SaveToStruct(Node: TOSWParserStruct);
@@ -459,9 +467,10 @@ end;
 
 procedure TXTown.LoadFromStruct(Node: TOSWParserStruct);
 var
-  Child, Item: TOSWParserStruct;
+  Child: TOSWParserStruct;
   I: Integer;
   Town: TXTown;
+  Item: TOSWParserStruct;
 begin
   if Assigned(Node) then
   begin
@@ -560,12 +569,16 @@ end;
 
 procedure TXTownList.LoadFromStruct(Node: TOSWParserStruct);
 var
+  Item: TXTown;
   I: Integer;
 begin
   if not Assigned(Node) then Exit;
   Clean;
   for I := 0 to Node.GetCount - 1 do
-    AddTown.LoadFromStruct(Node.GetChildByIndex(I));
+  begin
+    Item := AddTown;
+    Item.LoadFromStruct(Node.GetChildByIndex(I));
+  end;
 end;
 
 procedure TXTownList.SaveToStruct(Node: TOSWParserStruct);
@@ -649,8 +662,8 @@ var
 begin
   if FileStreamExists(FileName) then
   begin
-    Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
     try
+      Stream := CreateFileStream(FileName, fmOpenRead or fmShareDenyWrite, False);
       LoadFromStream(Stream);
     finally
       Stream.Free;
@@ -660,8 +673,9 @@ end;
 
 procedure TXFractionList.LoadFromStream(Stream: TStream);
 var
-  I: Integer;
+  Item: TXFraction;
   Parser: TOSWParserEx;
+  I: Integer;
   Node: TOSWParserStruct;
 begin
   if not Assigned(Stream) then Exit;
@@ -673,7 +687,10 @@ begin
   begin
     Clean;
     for I := 0 to Node.GetCount - 1 do
-      AddFraction.LoadFromStruct(Node.GetChildByIndex(I));
+    begin
+      Item := AddFraction;
+      Item.LoadFromStruct(Node.GetChildByIndex(I));
+    end;
   end;
   Parser.Free;
   AfterLoad;

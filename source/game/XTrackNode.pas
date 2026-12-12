@@ -140,7 +140,6 @@ type
     function AddDecalTrackNode: TXDecalTrackNode; // @addr $7E6120
   end;
 
-  {$M+}
   TXRiverKeyPoint = class(TXDecalTrackNode) // @size $7C
   private
     FRiverDecalInfo: TXRiverDecalInfo; // @offset $74
@@ -157,7 +156,6 @@ type
     property Start: Boolean read FStart write FStart;
     property Delta: Boolean read FDelta write FDelta;
   end;
-  {$M-}
 
   TXRiverKeyPointsList = class(TXTrackNodeList) // @size $28
   public
@@ -256,7 +254,7 @@ end;
 
 procedure TXTrackNode.SaveToStruct(Node: TOSWParserStruct);
 var
-  Neighbours: TOSWParserStruct;
+  Neighbours, Child: TOSWParserStruct;
   I: Integer;
 begin
   if Assigned(Node) then
@@ -267,7 +265,10 @@ begin
     Node.WriteAsSingle('DistFactor', Weight);
     Neighbours := Node.AddChild('NeighbourNodes');
     for I := 0 to LinkNames.Count - 1 do
-      Neighbours.AddChild('*').WriteAsString('Name', LinkNames[I]);
+    begin
+      Child := Neighbours.AddChild('*');
+      Child.WriteAsString('Name', LinkNames[I]);
+    end;
   end;
 end;
 
@@ -1344,20 +1345,19 @@ procedure TXRiverKeyPointsList.LoadFromStream(Stream: TStream);
 var
   Parser: TOSWParserEx;
   Points, Node: TOSWParserStruct;
-  Point: TXRiverKeyPoint;
   I: Integer;
 begin
   if Stream = nil then Exit;
   Parser := TOSWParserEx.Create;
   Parser.LoadFromStream(Stream);
   Clean;
-  Points := Parser.GetSection(0).GetChild('RiverKeyPoints');
+  Points := Parser.GetSection(0);
+  Points := Points.GetChild('RiverKeyPoints');
   if Assigned(Points) then
     for I := 0 to Points.GetCount - 1 do
     begin
       Node := Points.GetChildByIndex(I);
-      Point := AddRiverKeyPoint;
-      Point.LoadFromStruct(Node);
+      AddRiverKeyPoint.LoadFromStruct(Node);
     end;
   Parser.Free;
   FindNeighbourNodesByNames;

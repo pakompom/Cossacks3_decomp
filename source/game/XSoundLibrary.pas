@@ -185,7 +185,7 @@ var
   Value: AnsiString;
   Scalar: Single;
   Flag: Boolean;
-  Number, I: Integer;
+  I, Number: Integer;
   Parser: TOSWParserEx;
   Node: TOSWParserStruct;
   Sample: TOSWSoundSample;

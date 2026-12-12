@@ -390,18 +390,20 @@ end;
 
 procedure TXWallConstructor.OffsetWall(Block: TXMainWallBlockItem; Height: Single);
 var
+  Current: TXMainWallBlockItem;
   Obj: TXGameObject;
   Position: TVector;
 begin
-  while Block.FPreviousBlock <> nil do Block := Block.FPreviousBlock;
-  while Block <> nil do
+  Current := Block;
+  while Current.FPreviousBlock <> nil do Current := Current.FPreviousBlock;
+  while Current <> nil do
   begin
-    Obj := GetGameObjectByWallBlock(Block);
+    Obj := GetGameObjectByWallBlock(Current);
     if Obj = nil then Break;
     Position := Obj.GetAbsolutePosition;
     Position[1] := Height;
     Obj.SetAbsolutePosition(Position);
-    Block := Block.FNextBlock;
+    Current := Current.FNextBlock;
   end;
 end;
 

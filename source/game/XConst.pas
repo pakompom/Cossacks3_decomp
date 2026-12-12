@@ -2,7 +2,11 @@ unit XConst;
 
 interface
 
+{$IFDEF EDITOR}
+var
+{$ELSE}
 const
+{$ENDIF}
   vConstLODFactor: Single = 1; // @addr $8F6180 @indirect $8FC250
 
 implementation

@@ -227,7 +227,7 @@ begin
     Result.Free;
     Result := nil;
   end;
-  if Result = nil then eLog('CreateFileStream: ' + FileName);
+  {$IFNDEF FILE_LOG_ONLY}if Result = nil then eLog('CreateFileStream: ' + FileName){$ENDIF};
 end;
 { @end $4C32FC }
 
@@ -261,7 +261,7 @@ begin
     Result.Free;
     Result := nil;
   end;
-  if Result = nil then eLog('CreateFileZipStream: ' + FileName);
+  {$IFNDEF FILE_LOG_ONLY}if Result = nil then eLog('CreateFileZipStream: ' + FileName){$ENDIF};
 end;
 { @end $4C3460 }
 
@@ -286,7 +286,7 @@ begin
     Result.Free;
     Result := nil;
   end;
-  if Result = nil then eLog('CreateFileMemoryStream: ' + FileName);
+  {$IFNDEF FILE_LOG_ONLY}if Result = nil then eLog('CreateFileMemoryStream: ' + FileName){$ENDIF};
 end;
 
 procedure StringListLoadFromFile(const FileName: AnsiString; Strings: TStrings);
@@ -311,7 +311,7 @@ begin
       if Assigned(ActiveFileIO) then Result := ActiveFileIO.GetFileStreamExists(FileName);
       if not Result then Result := FastFileExists(FileName);
     end;
-    if not Result then eLog('FileStreamExists: ' + FileName);
+    {$IFNDEF FILE_LOG_ONLY}if not Result then eLog('FileStreamExists: ' + FileName){$ENDIF};
   end;
 end;
 { @end $4C3618 }
@@ -530,7 +530,7 @@ end;
 { @routine $4C3EF8 TDataFile_SaveToStream }
 procedure TDataFile.SaveToStream(Stream: TStream);
 begin
-  debug.Assert(False, 'Export for ' + ClassName + ' not available.');
+  {$IFNDEF FILE_LOG_ONLY}debug.Assert(False, 'Export for ' + ClassName + ' not available.'){$ENDIF};
 end;
 { @end $4C3EF8 }
 

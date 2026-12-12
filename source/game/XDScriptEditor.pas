@@ -87,7 +87,7 @@ type
 implementation
 
 uses OSWScene, XEditorBrushes, {$IFDEF LINUX}LCLType, LCLIntf, MouseAndKeyInput{$ELSE}Windows{$ENDIF}, ExtCtrls, SysUtils, OSWGeometry, OSWKeyboard, XPlayer,
-  XProfiler;
+  {$IFDEF EDITOR}WinMain, Menus, StrUtils, Dialogs, frmCapture,{$ENDIF} XProfiler;
 
 type
   TKeyName = packed record // @size $101
@@ -788,33 +788,65 @@ end;
 function FrmExecute: TExecuteForm; // @addr $5FACE0
 begin
   if ExecuteFormInstance = nil then
+    {$IFDEF EDITOR}
+    ExecuteFormInstance := TExecuteForm.CreateNew(Application.MainForm);
+    {$ELSE}
     ExecuteFormInstance := TExecuteForm.CreateNew(nil);
+    {$ENDIF}
   Result := ExecuteFormInstance;
 end;
 { @end $5FACE0 }
 
 { @routine $5FAD04 DScriptEditorExecuteMenu }
 function DScriptEditorExecuteMenu(const smenu: AnsiString): Boolean; stdcall;
+{$IFDEF EDITOR}
+var
+  First, Last, N: Integer;
+  Item: TMenuItem;
+{$ENDIF}
 begin
   Result := False;
+  {$IFDEF EDITOR}
+  First := 1;
+  N := Length(smenu);
+  Item := MainForm.MainMenu.Items;
+  repeat
+    Last := PosEx('\', smenu, First);
+    if Last = 0 then Last := N + 1;
+    Item := Item.Find(Copy(smenu, First, Last - First));
+    if Item = nil then Exit;
+    First := Last + 1;
+  until First >= N;
+  Item.Click;
+  Result := True;
+  {$ENDIF}
 end;
 { @end $5FAD04 }
 
 { @routine $5FAD10 DScriptEditorLoadMap }
 procedure DScriptEditorLoadMap(const sMap: AnsiString); stdcall;
 begin
+  {$IFDEF EDITOR}
+  MainForm.LoadFromFileGameMap(sMap);
+  {$ENDIF}
 end;
 { @end $5FAD10 }
 
 { @routine $5FAD18 DScriptEditorSaveMap }
 procedure DScriptEditorSaveMap; stdcall;
 begin
+  {$IFDEF EDITOR}
+  MainForm.FileSaveItem.Click;
+  {$ENDIF}
 end;
 { @end $5FAD18 }
 
 { @routine $5FAD1C DScriptEditorSaveMapAs }
 procedure DScriptEditorSaveMapAs(const map: AnsiString); stdcall;
 begin
+  {$IFDEF EDITOR}
+  MainForm.SaveToFileGameMap(map);
+  {$ENDIF}
 end;
 { @end $5FAD1C }
 
@@ -867,13 +899,69 @@ end;
 
 { @routine $5FADD0 DScriptEditorRegisterMenu }
 procedure DScriptEditorRegisterMenu(const smenu: AnsiString; const sstate: AnsiString; const sshortcut: AnsiString); stdcall;
+{$IFDEF EDITOR}
+var
+  Parent, Item, Previous: TMenuItem;
+  First, Last, N: Integer;
+  Key: Char;
+  Shift: TShiftState;
+  Code: Integer;
+{$ENDIF}
 begin
+  {$IFDEF EDITOR}
+  if TOSWKeyboard.KeyNameToShortcut(sshortcut, Shift, Key) then Code := ShortCut(Ord(Key), Shift)
+  else Code := 0;
+  First := 1;
+  N := Length(smenu);
+  Parent := MainForm.MainMenu.Items;
+  if Code <> 0 then Previous := MainForm.MainMenu.FindItem(Code, fkShortCut)
+  else Previous := nil;
+  repeat
+    Last := PosEx('\', smenu, First);
+    if Last = 0 then Last := N + 1;
+    Item := Parent.Find(Copy(smenu, First, Last - First));
+    if Item = nil then
+    begin
+      Item := TMenuItem.Create(MainForm);
+      Item.Caption := Copy(smenu, First, Last - First);
+      Parent.Add(Item);
+    end;
+    Parent := Item;
+    First := Last + 1;
+  until First >= N;
+  if Item <> nil then
+  begin
+    Item.Hint := sstate;
+    if TOSWKeyboard.KeyNameToShortcut(sshortcut, Shift, Key) then Item.ShortCut := Code;
+    Item.OnClick := MainForm.ScriptMenuExecuteClick;
+    if Previous <> nil then Previous.ShortCut := 0;
+    MainForm.MainMenu.Items.RethinkHotkeys;
+  end;
+  {$ENDIF}
 end;
 { @end $5FADD0 }
 
 { @routine $5FADD8 DScriptEditorUnRegisterMenu }
 procedure DScriptEditorUnRegisterMenu(const smenu: AnsiString); stdcall;
+{$IFDEF EDITOR}
+var
+  First, Last, N: Integer;
+  Item: TMenuItem;
+{$ENDIF}
 begin
+  {$IFDEF EDITOR}
+  First := 1;
+  N := Length(smenu);
+  Item := MainForm.MainMenu.Items;
+  repeat
+    Last := PosEx('\', smenu, First);
+    if Last = 0 then Last := N + 1;
+    Item := Item.Find(Copy(smenu, First, Last - First));
+    if Item = nil then Exit;
+    First := Last + 1;
+  until First >= N;
+  Item.Free;
+  {$ENDIF}
 end;
 { @end $5FADD8 }
 
@@ -883,6 +971,10 @@ begin
   {$IFDEF LINUX}
   MouseInput.Move([], x, y);
   {$ELSE}
+  {$IFDEF EDITOR}
+  x := OSWGeometry.Round(MainForm.ClientToScreen(Classes.Point(x, y)).X * $FFFF / Screen.Width);
+  y := OSWGeometry.Round(MainForm.ClientToScreen(Classes.Point(x, y)).Y * $FFFF / Screen.Height);
+  {$ENDIF}
   mouse_event(MOUSEEVENTF_MOVE or MOUSEEVENTF_ABSOLUTE, x, y, 0, 0);
   {$ENDIF}
 end;
@@ -1016,6 +1108,9 @@ end;
 { @routine $5FB18C DScriptEditorShowMessage }
 procedure DScriptEditorShowMessage(const smsg: AnsiString); stdcall;
 begin
+  {$IFDEF EDITOR}
+  ShowMessage(smsg);
+  {$ENDIF}
 end;
 { @end $5FB18C }
 
@@ -1148,19 +1243,32 @@ end;
 { @routine $5FB37C DScriptEditorStartCapture }
 procedure DScriptEditorStartCapture; stdcall;
 begin
+  {$IFDEF EDITOR}
+  if not Assigned(MainForm.CaptureForm) then
+    MainForm.CaptureForm := TFormCapture.Create(MainForm, MainForm.Project);
+  MainForm.CaptureForm.StartCapture;
+  {$ENDIF}
 end;
 { @end $5FB37C }
 
 { @routine $5FB380 DScriptEditorStopCapture }
 procedure DScriptEditorStopCapture; stdcall;
 begin
+  {$IFDEF EDITOR}
+  if Assigned(MainForm.CaptureForm) then MainForm.CaptureForm.StopCapture;
+  {$ENDIF}
 end;
 { @end $5FB380 }
 
 { @routine $5FB384 DScriptEditorGetCaptureMode }
 function DScriptEditorGetCaptureMode: Integer; stdcall;
 begin
+  {$IFDEF EDITOR}
+  if Assigned(MainForm.CaptureForm) then Result := Ord(MainForm.CaptureForm.Mode)
+  else Result := 0;
+  {$ELSE}
   { The native callback returns without setting EAX. }
+  {$ENDIF}
 end;
 { @end $5FB384 }
 
@@ -1412,7 +1520,20 @@ end;
 
 { @routine $5FB888 DScriptEditorSetWindowSize }
 procedure DScriptEditorSetWindowSize(left, top, width, height: Integer); stdcall;
+{$IFDEF EDITOR}
+var
+  DX, DY: Integer;
+{$ENDIF}
 begin
+  {$IFDEF EDITOR}
+  Application.MainForm.WindowState := wsNormal;
+  DX := Application.MainForm.ClientWidth - DMScript.FProject.Viewer.Width;
+  DY := Application.MainForm.ClientHeight - DMScript.FProject.Viewer.Height;
+  Application.MainForm.ClientWidth := width + DX;
+  Application.MainForm.ClientHeight := height + DY;
+  Application.MainForm.Left := left;
+  Application.MainForm.Top := top;
+  {$ENDIF}
 end;
 { @end $5FB888 }
 

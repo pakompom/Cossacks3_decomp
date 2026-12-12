@@ -2123,11 +2123,13 @@ end;
 function TXCameraList.WriteToCamera(const Name: TCamString; State: PXCameraInfo): Boolean;
 var
   Index: Integer;
+  Destination: PXCameraInfo;
 begin
   Index := GetCameraIndexByName(Name);
   if Assigned(State) and (Index > -1) then
   begin
-    CopyCamera(State, Items[Index]);
+    Destination := Items[Index];
+    CopyCamera(State, Destination);
     Result := True;
   end
   else Result := False;
@@ -2609,7 +2611,7 @@ end;
 
 procedure TXCamera.SetHeightTarget(Value: Single);
 begin
-  if Value <> FHeightTarget then
+  if FHeightTarget <> Value then
   begin
     FHeightTarget := Value;
     if FHeightTarget < FRestrictInfo.MinTargetHeight then
@@ -3730,8 +3732,8 @@ end;
 
 procedure TXCamera.SetElasticCameraRastrictMode(Value: Boolean);
 begin
-  if Value then Include(FElasticModes, emCameraRestrict)
-  else Exclude(FElasticModes, emCameraRestrict);
+  if Value then FElasticModes := FElasticModes + [emCameraRestrict]
+  else FElasticModes := FElasticModes - [emCameraRestrict];
 end;
 
 { @routine $7AE994 TXCamera_SetElasticCameraRaycastMode }

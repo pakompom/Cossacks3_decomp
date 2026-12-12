@@ -536,8 +536,9 @@ procedure TXRaces.SaveToStream(Stream: TStream);
 var
   Race: TXRace;
   Value: AnsiString;
+  I: Integer;
   Flag: Boolean;
-  I, Number: Integer;
+  Number: Integer;
   Node: TOSWParserStruct;
   Description: TStringList;
   Parser: TOSWParserEx;

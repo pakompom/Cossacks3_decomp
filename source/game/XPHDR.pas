@@ -294,10 +294,13 @@ begin
   FGauss.Free;
   FFilter.Free;
   FToneMap.Free;
+{$IFNDEF EDITOR}
   if GLVendor <> dglATI then
   begin
+{$ENDIF}
     DestroyBaseTextureHandles;
     DestroyBlurTextureHandles;
+{$IFNDEF EDITOR}
   end
   else
   begin
@@ -326,6 +329,7 @@ begin
       ClearGLError;
     end;
   end;
+{$ENDIF}
   FColorTexture.Free;
   FDepthTexture.Free;
   FScratchTexture.Free;
@@ -2157,15 +2161,15 @@ end;
 procedure TXPHDRCollection.SaveToFile(const FileName: AnsiString);
 var
   Parser: TOSWParserEx;
-  Section, List: TOSWParserStruct;
+  Section: TOSWParserStruct;
   I: Integer;
 begin
   Parser := TOSWParserEx.Create;
   Section := Parser.AddSection(nil, '', '', '');
   Section.WriteAsInteger('CurrentHDRIndex', CurrentIndex);
-  List := Section.AddChild('Items');
+  Section := Section.AddChild('Items');
   for I := 0 to Count - 1 do
-    GetIndexed(I).ToParserStruct(List.AddChild('*'));
+    GetIndexed(I).ToParserStruct(Section.AddChild('*'));
   Parser.SaveToFile(FileName);
   Parser.Free;
 end;

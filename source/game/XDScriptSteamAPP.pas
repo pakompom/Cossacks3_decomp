@@ -5035,8 +5035,10 @@ end;
 { @routine $703B14 SteamWarningMessageHookToLog }
 procedure SteamWarningMessageHookToLog(Severity: Integer; Text: PChar); cdecl;
 begin
+  {$IFNDEF FILE_LOG_ONLY}
   if Severity = 0 then Log('[Steamwrap - Info] ' + AnsiString(Text))
   else Log('[Steamwra - Warning] ' + AnsiString(Text));
+  {$ENDIF}
 end;
 { @end $703B14 }
 
@@ -5387,7 +5389,7 @@ begin
       CallScriptProc(Integer(ProgressCallback.Address), Arguments);
     end;
   except
-    Log('[Steamwrap - Error] DoProgfunc');
+    {$IFNDEF FILE_LOG_ONLY}Log('[Steamwrap - Error] DoProgfunc');{$ENDIF}
   end;
 end;
 { @end $70444C }
@@ -5408,7 +5410,7 @@ begin
     end;
   except
     ClearCallbacks;
-    Log('[Steamwrap - Error] UpdateCallbacks');
+    {$IFNDEF FILE_LOG_ONLY}Log('[Steamwrap - Error] UpdateCallbacks');{$ENDIF}
   end;
 end;
 { @end $704534 }

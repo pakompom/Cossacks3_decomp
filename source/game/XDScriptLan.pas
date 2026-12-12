@@ -246,7 +246,7 @@ var
 implementation
 
 uses XLanManager, dsBase, Classes, SysUtils, XLan, XLanPublicServer, OSWGeometry, {$IFNDEF LINUX}XInternet, {$ENDIF}
-  XGroup, XGameObject, XPlayer, XStateMachine, XGui, XMap;
+  XGroup, XGameObject, XPlayer, XStateMachine, XGui, XMap{$IFDEF EDITOR}, OSWUtils{$ENDIF};
 
 { @routine $67E420 RegisterUnit }
 function RegisterUnit(ScriptUnit: TDSUnit): Boolean;
@@ -767,8 +767,15 @@ end;
 { @routine $684434 DScriptLanPublicServerEnter }
 procedure DScriptLanPublicServerEnter(const ahost: AnsiString; aport: Integer); stdcall;
 begin
-  TXLan(DMScript.FProject.FRecordManager).PublicSrvReconDone;
-  TXLan(DMScript.FProject.FRecordManager).PublicSrvEnter(ahost, aport);
+  {$IFDEF EDITOR}
+  if GetAppParamDef('lanedit', False) then
+  begin
+  {$ENDIF}
+    TXLan(DMScript.FProject.FRecordManager).PublicSrvReconDone;
+    TXLan(DMScript.FProject.FRecordManager).PublicSrvEnter(ahost, aport);
+  {$IFDEF EDITOR}
+  end;
+  {$ENDIF}
 end;
 { @end $684434 }
 

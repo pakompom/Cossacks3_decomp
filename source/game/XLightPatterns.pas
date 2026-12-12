@@ -1433,8 +1433,8 @@ procedure TXLightPatterns.SaveToStream(Stream: TStream);
 var
   Parser: TOSWParserEx;
   Root, Child: TOSWParserStruct;
-  Item: TXLightPattern;
   I: Integer;
+  Item: TXLightPattern;
 begin
   Parser := TOSWParserEx.Create;
   Root := Parser.AddSection(nil, '', '', '').AddChild('LightPatterns');

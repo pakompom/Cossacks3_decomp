@@ -7,6 +7,27 @@ cache = ".local"
 database = ".local/cossacks.i64"
 toolchain = "pasmatch"
 
+[programs.editor]
+worker = "editor"
+entry = "companions/editor/editor.dpr"
+binary = "game/editor.exe"
+units = ["source/framework", "source/game"]
+defines = ["EDITOR", "COMPANION"]
+
+[programs.config]
+worker = "config"
+entry = "companions/config/config.dpr"
+binary = "game/config.exe"
+units = ["source/framework", "source/game"]
+defines = ["CONFIG", "FILE_LOG_ONLY", "COMPANION"]
+
+[programs.modman]
+worker = "modman"
+entry = "companions/modman/modman.dpr"
+binary = "game/modman.exe"
+units = ["source/framework", "source/game"]
+defines = ["MODMAN", "FILE_LOG_ONLY", "COMPANION"]
+
 [target]
 build = "cossacks3-gog-2.2.3.92.6008"
 sha256 = "60cec73b8cb61cbf4f4d75a5f4467f9c3c31f2622c56a0a1e7b504ecf888d178"
@@ -33,6 +54,18 @@ implementation_types = ["OSWFileObj", "OSWSerializer", "XDScriptEditor"]
 source_method_order = true
 # Per-routine directives may refine these initial observed defaults.
 flags = ["-B", "-$O+", "-$R-", "-$Q-", "-$B-", "-$C-"]
+
+[compiler.workers.editor]
+executable = ".local/toolchains/editor/bin/DCC32.EXE"
+library = ".local/toolchains/cossacks/lib"
+
+[compiler.workers.config]
+executable = ".local/toolchains/config/bin/DCC32.EXE"
+library = ".local/toolchains/cossacks/lib"
+
+[compiler.workers.modman]
+executable = ".local/toolchains/modman/bin/DCC32.EXE"
+library = ".local/toolchains/cossacks/lib"
 
 [fpc]
 aliases = ["reference/fpc/private-data.tsv"]

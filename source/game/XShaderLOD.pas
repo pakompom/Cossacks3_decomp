@@ -121,7 +121,7 @@ const
 
 implementation
 
-uses XRenderPool;
+uses XRenderPool{$IFDEF EDITOR}, XConst{$ENDIF};
 
 { @routine $546540 TXShaderLOD_SetMinDist }
 procedure TXShaderLOD.SetMinDist(Value: Single);
@@ -226,6 +226,12 @@ begin
     SetMaxDist(Node.ReadAsSingle('MaxDist', 0));
     SetMinDistIM(Node.ReadAsSingle('MinDistIM', 0));
     SetMaxDistIM(Node.ReadAsSingle('MaxDistIM', 0));
+{$IFDEF EDITOR}
+    SetMinDist(MinDist * vConstLODFactor);
+    SetMaxDist(MaxDist * vConstLODFactor);
+    SetMinDistIM(MinDistIM * vConstLODFactor);
+    SetMaxDistIM(MaxDistIM * vConstLODFactor);
+{$ENDIF}
   end;
 end;
 { @end $5466C0 }
@@ -486,6 +492,9 @@ begin
     Enabled := Node.ReadAsBoolean('Enabled', False);
     ChildPooled := TXPoolOption(GetEnumByName(cTXPoolOption, Node.ReadAsString('ChildPooled', ''), Ord(poNone)));
     SetChildPoolMax(Node.ReadAsSingle('ChildPoolMax', 0));
+{$IFDEF EDITOR}
+    SetChildPoolMax(ChildPoolMax * vConstLODFactor);
+{$ENDIF}
     LODs := Node.GetChild('List');
     if Assigned(LODs) then
       for I := 0 to LODs.GetCount - 1 do Add.LoadFromStruct(LODs.GetChildByIndex(I));

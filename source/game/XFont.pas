@@ -155,8 +155,8 @@ end;
 procedure TXFontItem.SaveToStuct(Node: TOSWParserStruct);
 var
   I: Integer;
-  Section, Child: TOSWParserStruct;
   Member: TFontFamilyMember;
+  Section, Child: TOSWParserStruct;
   Info: POSWCharInfo;
 begin
   if Node <> nil then

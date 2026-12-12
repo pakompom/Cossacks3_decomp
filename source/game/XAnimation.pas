@@ -760,7 +760,7 @@ begin
       Cycles[I,Item.Index] := nil;
       if GetAnimationCycles(Item.Index) = nil then Delete(Item.Index);
       Item.Free;
-      Break;
+      Exit;
     end;
 end;
 

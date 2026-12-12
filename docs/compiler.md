@@ -43,14 +43,15 @@ assertion records line 576 and the original logical source path, configured in
 
 ## Link metadata
 
-`setup/delphi/linker.py` prepares a separate compiler copy. The assembly hooks
-read the recovered unit, initialization and package order in
-`reference/unit_ownership.json`. The resource callback supplies the release's
-DOS timestamp, `0x4D32874F`. The program directives reproduce the 16 MiB stack
-reservation, 15 MiB initial commitment and large-address-aware PE flag.
+`setup/delphi/prepare.py` prepares a compiler copy for each Windows program
+with its original resource timestamp and link order. The game's unit order
+comes from `reference/unit_ownership.json`. For the [Windows companions](development.md#windows-companions),
+rows in `reference/<program>-units.tsv` follow physical link order. The
+`startup` and `package` columns give the zero-based indices in the
+`SysInit.@InitExe` startup table and the `PACKAGEINFO` resource.
 
-The source includes explicit enum widths, field padding and declaration order.
-The linked program is compared with the target SHA-256 by `./pasmatch/pasmatch verify`.
+The program directives reproduce the 16 MiB stack reservation, 15 MiB
+initial commitment and large-address-aware PE flag.
 
 ## Compiler compatibility hooks
 
@@ -58,17 +59,35 @@ Two scoped hooks initialize compiler fields whose stock values depend on prior
 allocation history. Each checks the relevant compiler state before supplying the
 value required by the native code.
 
-`reference/synedit_ir.s` handles the managed result of `TRegistry.ReadString`
-assigned directly to SynEdit's `bgDefault`. Delphi leaves the call node's result
-location byte at `+$0C` uninitialized on that path. Its later register-dependency
-lookup affects exception-frame removal. The native ten-byte teardown requires
-ECX to remain occupied after the string assignment.
+The game alone uses `reference/synedit_ir.s` for the result of
+`TRegistry.ReadString` assigned directly to SynEdit's `bgDefault`. Delphi
+leaves the call node's result location byte at `+$0C` uninitialized on
+that path. The native exception-frame teardown requires ECX to remain
+occupied after the string assignment.
 
-`reference/search-record-priority.s` supplies the scheduling priority for
-managed `TSearchRec` cleanup at the recovered `OSWFindFirst` calls. The
-`OSWMod.CountFilesInDir` call requires the opposite argument order and has an
-explicit guard. These controls make the compiler reproduce the source's native
-instruction order consistently.
+All four programs use `reference/search-record-priority.s` for managed
+`TSearchRec` cleanup at `OSWFindFirst` calls. DCC32's offset constructor
+at `$412556` leaves the priority word at `+$0E` unwritten, so reused
+memory can change argument order. The hook schedules the record address
+first in `OSWMod.CountFilesInDir` and, for the companions, in
+`TOSWModLibrary.Update`. Other calls pass the type first.
+
+## Editor source layout
+
+Delphi 7 can generate different code when units or class members change
+order. Keep `frmConfig` before `debug` in the editor so the Tnt units
+compile before `XHash`. For a single-operand `push`, DCC32 reads the
+previous second operand's width at `$475FA3`. The CL operand in `XHash.ROR`
+therefore affects register allocation in `XDMScript`.
+
+Declaring `TXMainWallBlockItem.Destroy` before `Create` preserves register
+allocation in `TPaletteForm.ButtonDeleteObjectClick`. DCC32 uses the
+method's position in the class when calculating register pressure.
+
+The unused scan variables in `GenerateRivers` preserve the editor's stack
+layout. Delphi tracks only the first 31 candidates individually, so some
+unused locals still occupy stack space. Their names and types are inferred
+from `FindRiverKeyPoints` and the Windows and Linux stack layouts.
 
 ## Matching evidence
 
@@ -77,10 +96,9 @@ slots, published methods, initialization entries, calls and third-party source
 comparisons. It supports matching without an IDA installation. Reviewed inline
 data and split routine spans live in `reference/native_code_evidence.json`.
 
-`./pasmatch/pasmatch match` verifies complete routines using both rebuilt and native bytes,
-relocations and resolved targets. `./pasmatch/pasmatch layout` exposes physical placement
-and data differences. These diagnostics support edits before whole-file equality
-is reached. See [pasmatch matching guide](https://github.com/pakompom/pasmatch/blob/main/docs/matching.md).
+For the game, `./pasmatch/pasmatch match` checks routine bytes, relocations
+and resolved targets. `./pasmatch/pasmatch layout` shows where code and data
+differ. See the [pasmatch matching guide](https://github.com/pakompom/pasmatch/blob/main/docs/matching.md).
 
 The Linux executable provides an independent compiler view of the shared source.
 Its retained names, signatures and RTTI distinguish declarations that can emit

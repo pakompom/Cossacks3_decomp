@@ -53,8 +53,8 @@ function GetPlatformVersionStr: AnsiString;
 function IsDirectoryWriteable(const Directory: AnsiString): Boolean;
 function ProcessMemory: Integer;
 procedure ProcExecute(Executable, Parameters: AnsiString; Delay: Cardinal);
-procedure ShowHTMLURL(URL: AnsiString);
 {$ENDIF}
+procedure ShowHTMLURL(URL: AnsiString); // @unbound
 function OSWOKMessageBox(const Text, Caption: AnsiString): Integer; // @addr $891280
 function RGB(R, G, B: Byte): TColor; overload; // @addr $8912AC
 function RGB(R, G, B: Single): TColor; overload; // @addr $8912CC @identity RGBFloats
@@ -275,12 +275,16 @@ begin
   QueryPerformanceCounter(Result);
 end;
 
-{$IFDEF LINUX}
 procedure ShowHTMLURL(URL: AnsiString);
 begin
+  {$IFDEF LINUX}
   ExecuteProcess('/usr/bin/env', ['xdg-open', URL]);
+  {$ELSE}
+  ShellExecute(0, 'open', PChar(URL), nil, nil, SW_SHOW);
+  {$ENDIF}
 end;
 
+{$IFDEF LINUX}
 procedure ProcExecute(Executable, Parameters: AnsiString; Delay: Cardinal);
 var
   I: Integer;

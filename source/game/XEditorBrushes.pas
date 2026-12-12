@@ -101,7 +101,7 @@ type
 
 implementation
 
-uses OSWOpenGL, XGroup, XTrackPoint, XProject, XTerrain, XProperty, XTypes, XMath, XGameObject, XSpacePartition;
+uses {$IFDEF EDITOR}XBrush,{$ENDIF} OSWOpenGL, XGroup, XTrackPoint, XProject, XTerrain, XProperty, XTypes, XMath, XGameObject, XSpacePartition;
 { @routine $742C94 TXEditorBrush_Create }
 constructor TXEditorBrush.Create(AOwner: TComponent);
 begin
@@ -149,15 +149,17 @@ end;
 { @end $742E64 }
 
 procedure TXEditorBrush.BuildListEllipse(Obj: TOSWBaseSceneObject; var RCI: TRenderContextInfo; X, Y, RadiusX, RadiusY, GroundRadiusX, GroundRadiusY, Height: Single; FollowTerrain: Boolean);
+const
+  Midpoint = 0;
 var
   UnusedVertex: TAffineVector;
   Vertex: TAffineVector;
   Delta: TVector;
+  I, Segments: Integer;
   WestX, NorthX, EastX, SouthX: Single;
   WestY, NorthY, EastY, SouthY: Single;
   WestHeight, NorthHeight, EastHeight, SouthHeight: Single;
   GroundHeight, Across, Along, Distance, Angle, Step, NearRadius, FarRadius: Single;
-  I, Segments: Integer;
 
   procedure IntPoint(var PX, PY: Single; CenterX, CenterY, PointX, PointY: Single);
   begin
@@ -217,11 +219,11 @@ begin
     begin
       if Along > 0 then
       begin
-        if I <= 0 then GroundHeight := WestHeight + (NorthHeight - WestHeight) / Segments * (2 * I + Segments)
-        else GroundHeight := NorthHeight + (EastHeight - NorthHeight) / Segments * (2 * I);
+        if I <= Midpoint then GroundHeight := WestHeight + (NorthHeight - WestHeight) / (Segments + Midpoint) * (2 * I + Segments)
+        else GroundHeight := NorthHeight + (EastHeight - NorthHeight) / (Segments - Midpoint) * (2 * I - Midpoint);
       end
-      else if I <= 0 then GroundHeight := WestHeight + (SouthHeight - WestHeight) / Segments * (2 * (-I - Segments) + Segments)
-      else GroundHeight := SouthHeight + (EastHeight - SouthHeight) / Segments * (2 * (Segments - I));
+      else if I <= Midpoint then GroundHeight := WestHeight + (SouthHeight - WestHeight) / (Segments + Midpoint) * (2 * (-I - Segments) + Segments)
+      else GroundHeight := SouthHeight + (EastHeight - SouthHeight) / (Segments - Midpoint) * (2 * (Segments - I) - Midpoint);
     end
     else GroundHeight := Obj.FPosition.Y;
     GroundHeight := GroundHeight / Obj.FScale.Y - Obj.FPosition.Y / Obj.FScale.Y + 0.5;
@@ -345,7 +347,9 @@ var
   Matrix: TMatrix;
   OldSize: Single;
   OldColor: TVector;
-  ColorMaterial, Texture2D, Lighting: Boolean;
+  GameObject: TXGameObject;
+  Group: TXGroup;
+  Lighting, ColorMaterial, Texture2D: Boolean;
   I: Integer;
 begin
   ColorMaterial := stColorMaterial in RCI.States.EnabledStates;
@@ -376,13 +380,14 @@ begin
     glColor3f(1, 1, 1);
     for I := 0 to FMoveData.GetPointCount - 1 do
     begin
-      if (FMoveData.GetPointsInfo(I).GroupStep = 0) and (Integer(FMoveData.FCurrentIndex) <> I) then
-      begin
-        glVertex3f(FMoveData.GetPointsInfo(I).Position[0],
-          gProject.GetTerrain.RayCastIntersect(FMoveData.GetPointsInfo(I).Position[0],
-            -FMoveData.GetPointsInfo(I).Position[2]) + 0.1,
-          FMoveData.GetPointsInfo(I).Position[2]);
-      end;
+      if FMoveData.GetPointsInfo(I).GroupStep = 0 then
+        if Integer(FMoveData.FCurrentIndex) <> I then
+        begin
+          glVertex3f(FMoveData.GetPointsInfo(I).Position[0],
+            gProject.GetTerrain.RayCastIntersect(FMoveData.GetPointsInfo(I).Position[0],
+              -FMoveData.GetPointsInfo(I).Position[2]) + 0.1,
+            FMoveData.GetPointsInfo(I).Position[2]);
+        end;
     end;
     glEnd;
     glColor3f(1, 1, 1);
@@ -419,12 +424,14 @@ begin
       end;
     end;
     glEnd;
-    if Assigned(FGroup) and (TXGroup(FGroup).Flagman = Obj) then
+    GameObject := TXGameObject(Obj);
+    Group := TXGroup(GameObject.FGroup);
+    if Assigned(Group) and (GameObject = Group.Flagman) then
     begin
       RCI.States.SetPointSize(10);
       glBegin(0);
       glColor3f(0, 0, 1);
-      for I := 0 to FMoveData.GetPointCount - 1 do
+      for I := 0 to GameObject.FMoveData.GetPointCount - 1 do
       begin
         if FMoveData.GetPointsInfo(I).GroupStep = TXGroup(FGroup).CollectingIndex then
         begin
@@ -449,13 +456,133 @@ end;
 { @routine $742E9C TXEditorBrush_BuildList }
 procedure TXEditorBrush.BuildList(var RCI: TRenderContextInfo);
 var
+  {$IFDEF EDITOR}
+  X, Y: Single;
+  I: Integer;
+  Width, Size: Single;
+  Source: TBlendFunction;
+  Destination: TDstBlendFunction;
+  OldDepthFunc: TComparisonFunction;
+  Lighting, DepthWrite, DepthTest, Blend, ColorMaterial, Texture2D: Boolean;
+  XAxis, YAxis, ZAxis, Origin: TAffineVector;
+  Bounds: TBoundingBox;
+  Color: TVector;
+  Target: TXBrushSceneObject;
+  {$ELSE}
   UnusedBrushLocals: array[0..207] of Byte;
+  {$ENDIF}
 begin
+  {$IFDEF EDITOR}
+  if RCI.SkipWater then Exit;
+  if not TXProject(FProject).IsEditMode and
+     (not FShowTrackPoints or (GetTargetsCount = 0)) then Exit;
+  if (GetTargetsCount = 0) and not FShowTerrainBrush then Exit;
+  if (FMode = ebmNone) and not FShowBoundingBox and not FShowTerrainBrush then Exit;
 
+  with RCI.States do
+  begin
+    Lighting := stLighting in EnabledStates;
+    DepthWrite := DepthWriteMask;
+    OldDepthFunc := DepthFunc;
+    DepthTest := stDepthTest in RCI.States.EnabledStates;
+    Width := LineWidth;
+    Source := BlendSourceAlpha;
+    Destination := BlendDestinationAlpha;
+    Blend := stBlend in RCI.States.EnabledStates;
+    glGetFloatv($0B00, @Color);
+    ColorMaterial := stColorMaterial in EnabledStates;
+    Texture2D := stTexture2D in RCI.States.EnabledStates;
+    Size := FPointSize;
+    Disable(stLighting);
+  end;
+  glMatrixMode($1700);
+  glPushMatrix;
+  RCI.States.SetDepthWriteMask(True);
+  RCI.States.SetDepthFunc(cfLess);
+  RCI.States.Enable(stDepthTest);
+  for I := 0 to GetTargetsCount - 1 do
+  begin
+    Target := GetTargetObjectByIndex(I);
+    if Target.SceneObject is TXGameObject then
+    begin
+      glLoadMatrixf(RCI.ViewMatrix);
+      glMultMatrixf(Target.SceneObject.AbsoluteMatrixAsAddress);
+      if TXProject(FProject).IsEditMode then BuildListPicked(Target.SceneObject, RCI);
+      if FShowTrackPoints and TXGameObject(Target.SceneObject).FMoveData.FMoveFlag then
+        BuildListTrackPoint(Target.SceneObject, RCI);
+    end;
+  end;
+  RCI.States.SetDepthWriteMask(False);
+  glLoadMatrixf(RCI.ViewMatrix);
+  if (GetTargetsCount > 0) and TXProject(FProject).IsEditMode then
+  begin
+    I := 0;
+    if FShowGroupTransform then
+    begin
+      CalcManipulator(I, Bounds, Origin, XAxis, YAxis, ZAxis);
+      DrawManipulator(RCI, nil, Bounds, Origin, XAxis, YAxis, ZAxis);
+    end
+    else
+      while CalcManipulator(I, Bounds, Origin, XAxis, YAxis, ZAxis) do
+        DrawManipulator(RCI, GetTargetObjectByIndex(I - 1), Bounds, Origin, XAxis, YAxis, ZAxis);
+  end;
+  if FShowTerrainBrush and (TXProject(FProject).EditManager.FEditMode <> mbtNone)
+     and TXProject(FProject).IsEditMode then
+  begin
+    with TXProject(FProject) do
+    begin
+      X := FMouseTerrainPosition[0];
+      Y := FMouseTerrainPosition[1];
+      glMultMatrixf(Terrain.HeightField.AbsoluteMatrixAsAddress);
+    end;
+    case TXProject(FProject).EditManager.FEditMode of
+      mbtHeight, mbtTexture, mbtCliff, mbtColor:
+        DrawTerrainBrush(RCI, X, Y, TXProject(FProject).EditManager.GetTerrainBrushSize,
+          TXProject(FProject).EditManager.GetTerrainBrushSize, 0, True,
+          TXProject(FProject).EditManager.GetTerrainBrushRound,
+          not TXProject(FProject).EditManager.GetTerrainBrushRound, False);
+      mbtCollision:
+        DrawTerrainBrush(RCI, X, Y, TXProject(FProject).EditManager.GetEventCollisionChangeSize * 0.5,
+          TXProject(FProject).EditManager.GetEventCollisionChangeSize * 0.5, 0, True,
+          TXProject(FProject).EditManager.GetEventCollisionChangeRound,
+          not TXProject(FProject).EditManager.GetEventCollisionChangeRound, False);
+      mbtPatternMask:
+        DrawTerrainBrush(RCI, X, Y, TXProject(FProject).EditManager.GetEventPatternMaskChangeSize,
+          TXProject(FProject).EditManager.GetEventPatternMaskChangeSize, 0, True,
+          TXProject(FProject).EditManager.GetEventPatternMaskChangeRound,
+          not TXProject(FProject).EditManager.GetEventPatternMaskChangeRound, False);
+      mbtDecal:
+        DrawTerrainBrush(RCI, X, Y, TXProject(FProject).EditManager.FDecalPlacement.Scale,
+          TXProject(FProject).EditManager.FDecalPlacement.Height, 0, True, False, True, False);
+      mbtConstructor, mbtPattern:
+        DrawTerrainBrush(RCI, X, Y, 0, 0, 0, True, False, False, True);
+      mbtGameObject:
+        if TXProject(FProject).EditManager.FPlacementSpread > 1 then
+          DrawTerrainBrush(RCI, X, Y, TXProject(FProject).EditManager.FPlacementSpread * 0.5,
+            TXProject(FProject).EditManager.FPlacementSpread * 0.5, 0, True, True, False, True)
+        else
+          DrawTerrainBrush(RCI, X, Y, 0, 0, 0, True, False, False, True);
+    end;
+  end;
+  glPopMatrix;
+  RCI.States.SetPointSize(Size);
+  RCI.States.SetGLState(stTexture2D, Texture2D);
+  RCI.States.SetGLState(stColorMaterial, ColorMaterial);
+  glColor4fv(@Color);
+  RCI.States.SetGLState(stBlend, Blend);
+  RCI.States.SetBlendFunc(Source, Destination);
+  RCI.States.SetLineWidth(Width);
+  RCI.States.SetGLState(stDepthTest, DepthTest);
+  RCI.States.SetDepthFunc(OldDepthFunc);
+  RCI.States.SetDepthWriteMask(DepthWrite);
+  RCI.States.SetGLState(stLighting, Lighting);
+  {$ENDIF}
 end;
 { @end $742E9C }
 
 procedure TXEditorBrush.DrawTerrainBrush(var RCI: TRenderContextInfo; X, Y, RadiusX, RadiusY, Height: Single; FollowTerrain, Ellipse, Rectangle, Cross: Boolean);
+const
+  MinBrushRadius = 0.5;
 var
   I: Integer;
   PX, PY, AngleStep, Z: Single;
@@ -478,7 +605,7 @@ var
         LY := Y1 + (Y2 - Y1) * Factor;
         if FollowTerrain then LZ := TXProject(FProject).GetTerrain.RayCastIntersect2(LX, LY)
         else LZ := 0;
-        glVertex3f(LX, LY, Height + LZ);
+        glVertex3f(LX, LY, LZ + Height);
         Distance := 0;
       end;
     end;
@@ -496,8 +623,8 @@ begin
     glBegin(3);
     for I := -32 to 32 do
     begin
-      PX := MaxFloat(RadiusX, 0.5) * Sin(I * AngleStep);
-      PY := MaxFloat(RadiusY, 0.5) * Cos(I * AngleStep);
+      PX := MaxFloat(RadiusX, MinBrushRadius) * Sin(I * AngleStep);
+      PY := MaxFloat(RadiusY, MinBrushRadius) * Cos(I * AngleStep);
       if FollowTerrain then Z := TXProject(FProject).GetTerrain.RayCastIntersect2(X + PY, Y - PX)
       else Z := 0;
       glVertex3f(X + PY, Y - PX, Z + Height);
@@ -507,40 +634,40 @@ begin
   if Rectangle then
   begin
     glBegin(3);
-    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusX, 0.5) * 2) do
+    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusX, MinBrushRadius) * 2) do
     begin
-      PX := -MaxFloat(RadiusX, 0.5) + I;
-      PY := MaxFloat(RadiusY, 0.5);
+      PX := -MaxFloat(RadiusX, MinBrushRadius) + I;
+      PY := MaxFloat(RadiusY, MinBrushRadius);
       if FollowTerrain then Z := TXProject(FProject).GetTerrain.RayCastIntersect2(X + PX, Y + PY)
       else Z := 0;
       glVertex3f(X + PX, Y + PY, Z + Height);
     end;
     glEnd;
     glBegin(3);
-    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusX, 0.5) * 2) do
+    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusX, MinBrushRadius) * 2) do
     begin
-      PX := -MaxFloat(RadiusX, 0.5) + I;
-      PY := -MaxFloat(RadiusY, 0.5);
+      PX := -MaxFloat(RadiusX, MinBrushRadius) + I;
+      PY := -MaxFloat(RadiusY, MinBrushRadius);
       if FollowTerrain then Z := TXProject(FProject).GetTerrain.RayCastIntersect2(X + PX, Y + PY)
       else Z := 0;
       glVertex3f(X + PX, Y + PY, Z + Height);
     end;
     glEnd;
     glBegin(3);
-    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusY, 0.5) * 2) do
+    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusY, MinBrushRadius) * 2) do
     begin
-      PX := MaxFloat(RadiusX, 0.5);
-      PY := -MaxFloat(RadiusY, 0.5) + I;
+      PX := MaxFloat(RadiusX, MinBrushRadius);
+      PY := -MaxFloat(RadiusY, MinBrushRadius) + I;
       if FollowTerrain then Z := TXProject(FProject).GetTerrain.RayCastIntersect2(X + PX, Y + PY)
       else Z := 0;
       glVertex3f(X + PX, Y + PY, Z + Height);
     end;
     glEnd;
     glBegin(3);
-    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusY, 0.5) * 2) do
+    for I := 0 to OSWGeometry.Floor(MaxFloat(RadiusY, MinBrushRadius) * 2) do
     begin
-      PX := -MaxFloat(RadiusX, 0.5);
-      PY := -MaxFloat(RadiusY, 0.5) + I;
+      PX := -MaxFloat(RadiusX, MinBrushRadius);
+      PY := -MaxFloat(RadiusY, MinBrushRadius) + I;
       if FollowTerrain then Z := TXProject(FProject).GetTerrain.RayCastIntersect2(X + PX, Y + PY)
       else Z := 0;
       glVertex3f(X + PX, Y + PY, Z + Height);
@@ -549,10 +676,10 @@ begin
   end;
   if Cross then
   begin
-    DrawTerrainLine(X - MaxFloat(RadiusX, 0.5), Y - MaxFloat(RadiusY, 0.5),
-      X + MaxFloat(RadiusX, 0.5), Y + MaxFloat(RadiusY, 0.5), 0.5, 1);
-    DrawTerrainLine(X + MaxFloat(RadiusX, 0.5), Y - MaxFloat(RadiusY, 0.5),
-      X - MaxFloat(RadiusX, 0.5), Y + MaxFloat(RadiusY, 0.5), 0.5, 1);
+    DrawTerrainLine(X - MaxFloat(RadiusX, MinBrushRadius), Y - MaxFloat(RadiusY, MinBrushRadius),
+      X + MaxFloat(RadiusX, MinBrushRadius), Y + MaxFloat(RadiusY, MinBrushRadius), 0.5, 1);
+    DrawTerrainLine(X + MaxFloat(RadiusX, MinBrushRadius), Y - MaxFloat(RadiusY, MinBrushRadius),
+      X - MaxFloat(RadiusX, MinBrushRadius), Y + MaxFloat(RadiusY, MinBrushRadius), 0.5, 1);
   end;
   RCI.States.Disable(stBlend);
 end;
@@ -1122,7 +1249,7 @@ begin
     RCI.States.SetLineWidth(2);
   end
   else RCI.States.SetLineWidth(1);
-  SetBB(Bounds, VectorScale(XYZHmgVector, 0.5 * ScaleBoxSize));
+  SetBB(Bounds, VectorScale(XYZHmgVector, ScaleBoxSize / 2));
   for I := 0 to 7 do AddVector(Bounds[I], Center);
   glColor4fv(@Color);
   glBegin(7);

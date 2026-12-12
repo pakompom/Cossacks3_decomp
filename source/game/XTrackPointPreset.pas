@@ -570,14 +570,10 @@ end;
 procedure TXTrackPointLibrary.SaveToStruct(Node: TOSWParserStruct);
 var
   I: Integer;
-  Preset: TXTrackPointPreset;
 begin
   if Node = nil then Exit;
   for I := 0 to GetCount - 1 do
-  begin
-    Preset := GetItemByIndex(I);
-    Preset.SaveToStruct(Node.AddChild('*'));
-  end;
+    GetItemByIndex(I).SaveToStruct(Node.AddChild('*'));
 end;
 
 { @routine $87278C TXTrackPointLibrary_LoadFromFile }

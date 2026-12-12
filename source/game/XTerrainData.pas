@@ -706,11 +706,12 @@ var
 begin
   Result := -1;
   for I := 0 to Cliffs.Count - 1 do
-    if Assigned(Cliffs.List^[I]) and (TXCliffBlockSet(Cliffs.List^[I]).Name = Name) then
-    begin
-      Result := I;
-      Break;
-    end;
+    if Assigned(Cliffs.List^[I]) then
+      if TXCliffBlockSet(Cliffs.List^[I]).Name = Name then
+      begin
+        Result := I;
+        Break;
+      end;
 end;
 
 function TXTerrainSet.Swap(First, Second: Integer): Boolean;

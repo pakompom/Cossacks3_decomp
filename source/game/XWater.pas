@@ -659,8 +659,8 @@ end;
 
 procedure TXWaterCollection.ToParserStruct(Node: TOSWParserStruct);
 var
-  Waters, Child: TOSWParserStruct;
   I: Integer;
+  Waters, Child: TOSWParserStruct;
 begin
   Waters := Node.AddChild('waters');
   for I := 0 to Count - 1 do

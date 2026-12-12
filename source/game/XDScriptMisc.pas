@@ -641,48 +641,60 @@ end;
 { @routine $60DA0C DScriptSafeLog }
 procedure DScriptSafeLog(const msg: AnsiString); stdcall;
 begin
-  ScriptLog(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}ScriptLog(msg);
+  {$IFNDEF FILE_LOG_ONLY}
   OSWCrossPlatform.Sleep(gIntSafeSleepTime);
+  {$ENDIF}
 end;
 { @end $60DA0C }
 
 { @routine $60DA58 DScriptSafeLogEx }
 procedure DScriptSafeLogEx(const msg: AnsiString); stdcall;
 begin
-  LogEx(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}LogEx(msg);
+  {$IFNDEF FILE_LOG_ONLY}
   OSWCrossPlatform.Sleep(gIntSafeSleepTime);
+  {$ENDIF}
 end;
 { @end $60DA58 }
 
 { @routine $60DAA4 DScriptSafeErrorLog }
 procedure DScriptSafeErrorLog(const msg: AnsiString); stdcall;
 begin
-  ScriptErrLog(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}ScriptErrLog(msg);
+  {$IFNDEF FILE_LOG_ONLY}
   OSWCrossPlatform.Sleep(gIntSafeSleepTime);
+  {$ENDIF}
 end;
 { @end $60DAA4 }
 
 { @routine $60DAF0 DScriptSafeTimeLog }
 procedure DScriptSafeTimeLog(const msg: AnsiString); stdcall;
 begin
-  ScriptTimeLog(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}ScriptTimeLog(msg);
+  {$IFNDEF FILE_LOG_ONLY}
   OSWCrossPlatform.Sleep(gIntSafeSleepTime);
+  {$ENDIF}
 end;
 { @end $60DAF0 }
 
 { @routine $60DB3C DScriptSafeLogOpen }
 procedure DScriptSafeLogOpen(const msg: AnsiString); stdcall;
 begin
-  oLog('----- ' + msg + ' -----');
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}oLog('----- ' + msg + ' -----');
+  {$IFNDEF FILE_LOG_ONLY}
   OSWCrossPlatform.Sleep(gIntSafeSleepTime);
+  {$ENDIF}
 end;
 { @end $60DB3C }
 
 { @routine $60DBC0 DScriptSafeLogClose }
 procedure DScriptSafeLogClose; stdcall;
 begin
-  cLog;
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}cLog;
+  {$IFNDEF FILE_LOG_ONLY}
   OSWCrossPlatform.Sleep(gIntSafeSleepTime);
+  {$ENDIF}
 end;
 { @end $60DBC0 }
 
@@ -695,120 +707,148 @@ end;
 { @routine $60DBD8 DScriptLog }
 procedure DScriptLog(const msg: AnsiString); stdcall;
 begin
-  ScriptLog(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}ScriptLog(msg);
 end;
 { @end $60DBD8 }
 
 { @routine $60DC18 DScriptLogEx }
 procedure DScriptLogEx(const msg: AnsiString); stdcall;
 begin
-  LogEx(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}LogEx(msg);
 end;
 { @end $60DC18 }
 
 { @routine $60DC58 DScriptErrorLog }
 procedure DScriptErrorLog(const msg: AnsiString); stdcall;
 begin
-  ScriptErrLog(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}ScriptErrLog(msg);
 end;
 { @end $60DC58 }
 
 { @routine $60DC98 DScriptTimeLog }
 procedure DScriptTimeLog(const msg: AnsiString); stdcall;
 begin
-  ScriptTimeLog(msg);
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}ScriptTimeLog(msg);
 end;
 { @end $60DC98 }
 
 { @routine $60DCD8 DScriptLogOpen }
 procedure DScriptLogOpen(const msg: AnsiString); stdcall;
 begin
-  oLog('----- ' + msg + ' -----');
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}oLog('----- ' + msg + ' -----');
 end;
 { @end $60DCD8 }
 
 { @routine $60DD50 DScriptLogClose }
 procedure DScriptLogClose; stdcall;
 begin
-  cLog;
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}cLog;
 end;
 { @end $60DD50 }
 
 { @routine $60DD58 DScriptTimeLogReset }
 procedure DScriptTimeLogReset; stdcall;
 begin
-  ResetTLog;
+  {$IFDEF FILE_LOG_ONLY}if gLogFileEnabled then {$ENDIF}ResetTLog;
 end;
 { @end $60DD58 }
 
 { @routine $60DD60 DScriptLogClear }
 procedure DScriptLogClear; stdcall;
 begin
+  {$IFNDEF FILE_LOG_ONLY}
   ClearLog;
+  {$ENDIF}
 end;
 { @end $60DD60 }
 
 { @routine $60DD68 DScriptLogCreateWnd }
 procedure DScriptLogCreateWnd; stdcall;
 begin
+  {$IFNDEF FILE_LOG_ONLY}
   InitLogWnd(nil);
+  {$ENDIF}
 end;
 { @end $60DD68 }
 
 { @routine $60DD70 DScriptLogReleaseWnd }
 procedure DScriptLogReleaseWnd; stdcall;
 begin
+  {$IFNDEF FILE_LOG_ONLY}
   ReleaseLogWnd;
+  {$ENDIF}
 end;
 { @end $60DD70 }
 
 { @routine $60DD78 DScriptIsLogWndCreated }
 function DScriptIsLogWndCreated: Boolean; stdcall;
 begin
+  {$IFDEF FILE_LOG_ONLY}
+  Result := False;
+  {$ELSE}
   Result := FormDebug <> nil;
+  {$ENDIF}
 end;
 { @end $60DD78 }
 
 { @routine $60DD84 DScriptLogDisabled }
 procedure DScriptLogDisabled(dis: Boolean); stdcall;
 begin
+  {$IFNDEF FILE_LOG_ONLY}
   DisabledLog(dis);
+  {$ENDIF}
 end;
 { @end $60DD84 }
 
 { @routine $60DD94 DScriptIsLogDisabled }
 function DScriptIsLogDisabled: Boolean; stdcall;
 begin
+  {$IFDEF FILE_LOG_ONLY}
+  Result := False;
+  {$ELSE}
   Result := IsDisabledLog;
+  {$ENDIF}
 end;
 { @end $60DD94 }
 
 { @routine $60DD9C DScriptLogGlobalDisabled }
 procedure DScriptLogGlobalDisabled(dis: Boolean); stdcall;
 begin
+  {$IFNDEF FILE_LOG_ONLY}
   DisabledLogGlobal(dis);
+  {$ENDIF}
 end;
 { @end $60DD9C }
 
 { @routine $60DDAC DScriptIsLogGlobalDisabled }
 function DScriptIsLogGlobalDisabled: Boolean; stdcall;
 begin
+  {$IFDEF FILE_LOG_ONLY}
+  Result := False;
+  {$ELSE}
   Result := IsDisabledLogGlobal;
+  {$ENDIF}
 end;
 { @end $60DDAC }
 
 { @routine $60DDB4 DScriptLogVisible }
 procedure DScriptLogVisible(vis: Boolean); stdcall;
 begin
+  {$IFNDEF FILE_LOG_ONLY}
   if FormDebug <> nil then
     if vis then FormDebug.Show else FormDebug.Hide;
+  {$ENDIF}
 end;
 { @end $60DDB4 }
 
 { @routine $60DDE0 DScriptIsLogVisible }
 function DScriptIsLogVisible: Boolean; stdcall;
 begin
+  {$IFDEF FILE_LOG_ONLY}
+  Result := False;
+  {$ELSE}
   Result := FormDebug.Visible;
+  {$ENDIF}
 end;
 { @end $60DDE0 }
 
